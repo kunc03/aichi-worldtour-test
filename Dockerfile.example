@@ -1,0 +1,34 @@
+# Stage 1: Builder
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Enable corepack and set pnpm version
+RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+
+# Copy dependency files
+COPY package.json pnpm-lock.yaml ./
+
+# Install dependencies with a frozen lockfile
+RUN pnpm install --frozen-lockfile
+
+# Copy the rest of the source code
+COPY . .
+
+# Build the Nuxt application
+RUN pnpm build
+
+# Stage 2: Production runtime
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+# Copy only the build output
+COPY --from=builder /app/.output .output
+COPY package.json ./
+
+# Expose Nuxt default port
+EXPOSE 3000
+
+# Start the Nuxt server in production mode
+CMD ["node", ".output/server/index.mjs"]
