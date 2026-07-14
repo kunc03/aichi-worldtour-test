@@ -359,5 +359,7 @@
   "otherGachaNotAccessible": "このページにはまだアクセスできません。先にGacha Sundra Aで景品を交換してください。",
   "noPrizesAtOtherGacha": "ガチャSundra Bの景品は現在在庫切れです。",
   "redemptionDate": "引換日",
-  "expRewards": "EXP報酬一覧"
+  "expRewards": "EXP報酬一覧",
+  "playerName": "プレイヤーネーム",
+  "zeny": "ゼニー"
 }

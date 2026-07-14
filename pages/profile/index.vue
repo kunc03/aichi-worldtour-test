@@ -33,24 +33,67 @@
             ?.page_description
         }}
       </h1>
-      <div
-        class="inline-flex items-center justify-between gap-4 pb-5 border-b border-b-exd-light-grey px-7 text-exd-gray-scorpion text-1416"
-      >
-        <h1>{{ $t('member') }} <span class="font-bold">ID</span></h1>
-        <p
-          v-if="userId"
-          class="overflow-hidden font-bold text-right whitespace-nowrap"
-        >
-          {{ userId }}
-        </p>
-        <p
-          v-else
-          class="w-48 overflow-hidden font-bold text-right whitespace-nowrap"
-        >
-          00000000000
-        </p>
-      </div>
       <div class="flex flex-col px-3 grow">
+        <div class="flex flex-col w-full text-exd-gray-scorpion text-1416">
+        <!-- Player Name Row -->
+          <div
+            class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
+          >
+            <h1>{{ $t('playerName') }}</h1>
+            <p class="overflow-hidden font-bold text-right whitespace-nowrap">
+              {{ form.nickname || form.player_name || 'ダミー' }}
+            </p>
+          </div>
+
+          <!-- Level Row -->
+          <div
+            class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
+          >
+            <h1>Lv</h1>
+            <p class="overflow-hidden font-bold text-right whitespace-nowrap">
+              {{ store.level !== null && store.level !== undefined ? store.level : '00' }}
+            </p>
+          </div>
+
+          <!-- EXP Row -->
+          <div
+            class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
+          >
+            <h1>EXP</h1>
+            <p class="overflow-hidden font-bold text-right whitespace-nowrap">
+              {{ store.exp !== null && store.exp !== undefined ? String(store.exp).padStart(6, '0') : '000000' }}
+            </p>
+          </div>
+
+          <!-- Zeny Row -->
+          <div
+            class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
+          >
+            <h1>{{ $t('zeny') }}</h1>
+            <p class="overflow-hidden font-bold text-right whitespace-nowrap">
+              {{ store.footer_point !== null && store.footer_point !== undefined ? String(store.footer_point).padStart(5, '0') + 'z' : '00000z' }}
+            </p>
+          </div>
+
+          <!-- Member ID Row -->
+          <div
+            class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
+          >
+            <h1>{{ $t('member') }} <span class="font-bold">ID</span></h1>
+            <p
+              v-if="userId"
+              class="overflow-hidden font-bold text-right whitespace-nowrap"
+            >
+              {{ userId }}
+            </p>
+            <p
+              v-else
+              class="w-48 overflow-hidden font-bold text-right whitespace-nowrap"
+            >
+              00000000000
+            </p>
+          </div>
+        </div>
         <div
           v-for="(item, index) in visibleRegisterFields"
           :key="index"
@@ -519,6 +562,7 @@ import InputTextArea from '~/components/InputTextArea.vue'
 import InputMultipleSelect from '~/components/InputMultipleSelect.vue'
 import JapanPostalCode from 'japan-postal-code'
 import { useI18n } from 'vue-i18n'
+import { store } from '~/stores/dashboard.js'
 
 const { t } = useI18n()
 
@@ -1017,6 +1061,7 @@ onMounted(() => {
 })
 
 onMounted(async () => {
+  store.fetchingDashboardData()
   await fetchGetUserData()
   checkPostalCode(form.postCode)
 })
