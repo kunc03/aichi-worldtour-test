@@ -90,7 +90,7 @@
     <div class="absolute inset-0 z-20 flex justify-center">
       <div 
         v-if="worldTour" 
-        class="relative top-1/2 -translate-y-[50%] bg-[url('~/assets/images/circle.png')] bg-no-repeat bg-center bg-contain w-[75vw] h-[75vw] max-w-[350px] max-h-[350px] flex items-center justify-center select-none"
+        class="relative top-1/2 -translate-y-[50%] bg-no-repeat bg-center bg-contain w-[75vw] h-[75vw] max-w-[350px] max-h-[350px] flex items-center justify-center select-none"
         :class="showRewardAnimation ? 'cursor-pointer' : 'cursor-default pointer-events-none'"
         :style="circleStyle"
         @mousemove="handleMouseMove"
@@ -102,29 +102,45 @@
         @touchcancel="handleTouchEnd"
       >
 
-        <!-- Holographic Foil Overlay (glitter + shifting rainbow) -->
-        <div
-          v-if="isHovered"
-          class="absolute inset-0 z-20 pointer-events-none circle-mask animate-shimmer"
-          :style="holoStyle"
-        ></div>
-
-        <!-- Glare/Shine Sweep Overlay -->
-        <div
-          v-if="isHovered"
-          class="absolute inset-0 z-30 pointer-events-none circle-mask mix-blend-overlay"
-          :style="shineStyle"
-        ></div>
-
         <!-- Glowing Gold Rays Backdrop (rotates slowly behind character) -->
-        <div v-if="showRewardAnimation && ['star', 'dust', 'stardust'].includes(effectType)" class="absolute inset-2 z-[5] pointer-events-none circle-mask opacity-60 animate-rays-rotate light-rays" :style="rayStyle"></div>
+        <div v-if="showRewardAnimation && ['star', 'dust', 'stardust', 'winter_stardust'].includes(effectType)" class="absolute inset-2 z-[5] pointer-events-none circle-mask opacity-60 animate-rays-rotate light-rays" :style="rayStyle"></div>
 
 
 
-        <img v-if="characterImageUrl" :src="characterImageUrl" alt="character" class="w-[70%] h-[70%] object-contain z-10 pointer-events-none" />
+        <!-- Character Container (keeps overlays inside the square character shape) -->
+        <div v-if="characterImageUrl" class="relative w-[85%] h-[85%] z-[15] pointer-events-none flex items-center justify-center transition-all duration-300" :class="isHovered ? 'scale-[1.03] drop-shadow-[0_0_15px_rgba(255,215,0,0.45)]' : ''">
+          <!-- Masked Wrapper to prevent sub-pixel alignment issues at the edges -->
+          <div class="relative w-full h-full" :style="{ maskImage: `url(${maskImageUrl})`, webkitMaskImage: `url(${maskImageUrl})`, maskSize: 'contain', webkitMaskSize: 'contain', maskRepeat: 'no-repeat', webkitMaskRepeat: 'no-repeat', maskPosition: 'center', webkitMaskPosition: 'center' }">
+            <img :src="characterImageUrl" crossorigin="anonymous" alt="character" class="w-full h-full object-contain" />
+
+            <!-- Hover Sprinkles / Glitter Dust (only active when hovered - rendered behind overlays to catch rainbow lights) -->
+            <template v-if="isHovered">
+              <div
+                v-for="n in 28"
+                :key="n"
+                class="absolute pointer-events-none animate-hover-glitter z-10"
+                :style="[getHoverGlitterStyle(n), getDynamicGlitterStyle(n)]"
+              ></div>
+            </template>
+
+            <!-- Holographic Foil Overlay (glitter + shifting rainbow) -->
+            <div
+              v-if="isHovered"
+              class="absolute inset-0 z-20 pointer-events-none animate-shimmer"
+              :style="[holoStyle, { maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%)', webkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%)' }]"
+            ></div>
+
+            <!-- Glare/Shine Sweep Overlay -->
+            <div
+              v-if="isHovered"
+              class="absolute inset-0 z-30 pointer-events-none mix-blend-overlay"
+              :style="[shineStyle, { maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%)', webkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 85%)' }]"
+            ></div>
+          </div>
+        </div>
 
         <!-- Star Sparkles around character inside the circle -->
-        <ClientOnly v-if="showRewardAnimation && ['star', 'dust', 'stardust', 'sparks', 'fireworks'].includes(effectType)">
+        <ClientOnly v-if="showRewardAnimation && ['star', 'dust', 'stardust', 'winter_stardust', 'snow'].includes(effectType)">
           <!-- Shared SVG Gradient Definition -->
           <svg style="width:0; height:0; position:absolute;" aria-hidden="true" focusable="false">
             <defs>
@@ -151,7 +167,7 @@
               <!-- Focus Star: Large Composite Shapes -->
               <template v-if="['star', 'dust'].includes(star.type)">
                 <template v-if="star.group === 'large'">
-                  <!-- Shape 0: 8-Point Starburst with glowing white core or Bokeh Bubble -->
+                  <!-- Shape 0: Curved 8-Point Star or Bokeh Bubble -->
                   <template v-if="star.shapeIndex === 0">
                     <div
                       v-if="star.type === 'dust'"
@@ -163,13 +179,13 @@
                       viewBox="0 0 100 100"
                       class="w-full h-full gold-star-sparkle"
                     >
-                      <path d="M50 0 L53 38 L85 15 L58 45 L100 50 L58 55 L85 85 L54 62 L50 100 L46 62 L15 85 L42 55 L0 50 L42 45 L15 15 L46 38 Z" fill="url(#goldGrad)" />
-                      <circle cx="50" cy="50" r="8" fill="#FFFFFF" filter="blur(0.8px)" />
+                      <path d="M 50 0 C 50 30, 55 32, 68 32 C 55 32, 50 45, 100 50 C 50 55, 55 68, 68 68 C 55 68, 50 70, 50 100 C 50 70, 45 68, 32 68 C 45 68, 50 55, 0 50 C 50 45, 45 32, 32 32 C 45 32, 50 30, 50 0 Z" fill="url(#goldGrad)" />
+                      <circle cx="50" cy="50" r="6" fill="#FFFFFF" filter="blur(0.6px)" />
                     </svg>
                   </template>
 
                   <!-- Shape 1: Long-tailed 4-Point Sparkle with glowing white core or Bokeh Bubble -->
-                  <template v-else>
+                  <template v-else-if="star.shapeIndex === 1">
                     <div
                       v-if="star.type === 'dust'"
                       class="w-full h-full rounded-full filter blur-[2px] opacity-80"
@@ -182,6 +198,27 @@
                     >
                       <path d="M50 0C50 48.2 48.2 49.2 0 50C48.2 50.8 50 51.8 50 100C50 51.8 51.8 50.8 100 50C51.8 49.2 50 48.2 50 0Z" fill="url(#goldGrad)" />
                       <circle cx="50" cy="50" r="6" fill="#FFFFFF" filter="blur(0.6px)" />
+                    </svg>
+                  </template>
+
+                  <!-- Shape 2: Kombinasi Bintang (large center star + smaller side stars) or Bokeh Bubble -->
+                  <template v-else>
+                    <div
+                      v-if="star.type === 'dust'"
+                      class="w-full h-full rounded-full filter blur-[2px] opacity-80"
+                      :style="{ background: `radial-gradient(circle, rgba(255,255,255,1) 0%, ${activeColors.glowHalf} 45%, rgba(0,0,0,0) 80%)` }"
+                    ></div>
+                    <svg
+                      v-else
+                      viewBox="0 0 100 100"
+                      class="w-full h-full gold-star-sparkle"
+                    >
+                      <path d="M50 12C50 43.6 48.6 44.4 12 45C48.6 45.6 50 46.4 50 82C50 46.4 51.4 45.6 88 45C51.4 44.4 50 43.6 50 12Z" fill="url(#goldGrad)" />
+                      <circle cx="50" cy="45" r="5" fill="#FFFFFF" filter="blur(0.5px)" />
+                      <path d="M80 18C80 30 79.4 30.4 66 31C79.4 31.6 80 32 80 44C80 32 80.6 31.6 94 31C80.6 30.4 80 30 80 18Z" fill="url(#goldGrad)" opacity="0.8" />
+                      <circle cx="80" cy="31" r="2" fill="#FFFFFF" filter="blur(0.2px)" />
+                      <path d="M22 58C22 68 21.5 68.3 10 69C21.5 69.7 22 70 22 80C22 70 22.5 69.7 34 69C22.5 68.3 22 68 22 58Z" fill="url(#goldGrad)" opacity="0.8" />
+                      <circle cx="22" cy="69" r="1.5" fill="#FFFFFF" filter="blur(0.2px)" />
                     </svg>
                   </template>
                 </template>
@@ -205,13 +242,13 @@
                     :style="{ background: `radial-gradient(circle, rgba(255,255,255,0.95) 0%, ${activeColors.glowHalf} 40%, rgba(0,0,0,0) 80%)` }"
                   ></div>
 
-                  <!-- Shape 2: 8-Point Starburst with white core -->
+                  <!-- Shape 2: Curved 8-Point Star with white core -->
                   <svg
                     v-else
                     viewBox="0 0 100 100"
                     class="w-full h-full gold-star-sparkle filter blur-[0.8px]"
                   >
-                    <path d="M50 10 L53 40 L78 22 L56 46 L90 50 L56 54 L78 78 L53 60 L50 90 L47 60 L22 78 L44 54 L10 50 L44 46 L22 22 L47 40 Z" fill="url(#goldGrad)" />
+                    <path d="M 50 0 C 50 30, 55 32, 68 32 C 55 32, 50 45, 100 50 C 50 55, 55 68, 68 68 C 55 68, 50 70, 50 100 C 50 70, 45 68, 32 68 C 45 68, 50 55, 0 50 C 50 45, 45 32, 32 32 C 45 32, 50 30, 50 0 Z" fill="url(#goldGrad)" />
                     <circle cx="50" cy="50" r="5" fill="#FFFFFF" filter="blur(0.5px)" />
                   </svg>
                 </template>
@@ -237,21 +274,89 @@
                 </template>
               </template>
 
-              <!-- Spark Particles (Glowing organic embers) -->
-              <template v-if="star.type === 'spark'">
-                <div
-                  class="w-full h-full"
-                  :style="{
-                    borderRadius: '50% 50% 45% 45% / 60% 60% 40% 40%',
-                    background: `radial-gradient(ellipse at 50% 50%, #FFFFFF 0%, ${activeColors.light} 30%, ${activeColors.primary} 70%, transparent 100%)`,
-                    filter: `drop-shadow(0 0 3px ${activeColors.glow}) blur(0.2px)`
-                  }"
-                ></div>
+
+
+              <!-- Snow Particles (Varied Symmetrical Crystals) -->
+              <template v-if="star.type === 'snow'">
+                <!-- Shape 0: Simple 4-pointed diamond sparkle crystal -->
+                <svg
+                  v-if="star.shapeIndex === 0"
+                  viewBox="0 0 24 24"
+                  class="w-full h-full pointer-events-none"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="rgba(255, 255, 255, 0.25)" />
+                </svg>
+
+                <!-- Shape 1: Complex 8-pointed snowflake crystal -->
+                <svg
+                  v-else-if="star.shapeIndex === 1"
+                  viewBox="0 0 24 24"
+                  class="w-full h-full pointer-events-none"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                  <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"></line>
+                  <polyline points="20 8 16 12 20 16"></polyline>
+                  <polyline points="4 16 8 12 4 8"></polyline>
+                  <polyline points="16 20 12 16 8 20"></polyline>
+                  <polyline points="8 4 12 8 16 4"></polyline>
+                </svg>
+
+                <!-- Shape 2: Delicate 6-pointed wind crystal -->
+                <svg
+                  v-else-if="star.shapeIndex === 2"
+                  viewBox="0 0 24 24"
+                  class="w-full h-full pointer-events-none"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  <line x1="3.34" y1="7" x2="20.66" y2="17"></line>
+                  <line x1="3.34" y1="17" x2="20.66" y2="7"></line>
+                  <path d="M9 5l3-3 3 3" />
+                  <path d="M9 19l3 3 3-3" />
+                  <path d="M19 8.5l1.66 3.5-3.66.5" />
+                  <path d="M5 8.5L3.34 12l3.66.5" />
+                  <path d="M19 15.5l1.66-3.5-3.66-.5" />
+                  <path d="M5 15.5L3.34 12l3.66-.5" />
+                </svg>
+
+                <!-- Shape 3: Geometric ice flower crystal -->
+                <svg
+                  v-else
+                  viewBox="0 0 24 24"
+                  class="w-full h-full pointer-events-none"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <line x1="12" y1="2" x2="12" y2="9" />
+                  <line x1="12" y1="15" x2="12" y2="22" />
+                  <line x1="2" y1="12" x2="9" y2="12" />
+                  <line x1="15" y1="12" x2="22" y2="12" />
+                  <path d="M10 6l2-2 2 2" />
+                  <path d="M10 18l2 2 2-2" />
+                  <path d="M6 10l-2 2 2 2" />
+                  <path d="M18 10l2 2-2 2" />
+                </svg>
               </template>
-
-
-
-
 
             </div>
           </div>
@@ -457,7 +562,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const effectType = ref('') // 'stardust' (both), 'star' (only stars), 'dust' (only bokeh bubbles), 'sparks' (flying embers), 'fireworks' (star + dust + sparks combined), or '' (none)
+const effectType = ref('') // 'stardust' (both), 'star' (only stars), 'dust' (only bokeh bubbles), 'winter_stardust' (Winter Stardust: star + dust + snow combined), 'snow' (only snow), or '' (none)
 const effectColor = ref('') // 'gold', 'silver', 'red', 'blue', 'green', 'purple', or any hex code e.g. '#FF00FF'
 const GACHA_TYPE = useState('GACHA_TYPE', () => null)
 const gachaType = computed(() => {
@@ -584,6 +689,88 @@ const handleTouchEnd = () => {
   tiltY.value = 0
 }
 
+const maskImageUrl = computed(() => {
+  if (!characterImageUrl.value) return ''
+  return characterImageUrl.value.includes('?') 
+    ? `${characterImageUrl.value}&mask=1` 
+    : `${characterImageUrl.value}?mask=1`
+})
+
+const getHoverGlitterCoords = (index) => {
+  const randX = (Math.sin(index * 123.45) * 0.5 + 0.5) * 80 + 10 // 10% to 90%
+  const randY = (Math.cos(index * 987.65) * 0.5 + 0.5) * 80 + 10 // 10% to 90%
+  return { x: randX, y: randY }
+}
+
+const getHoverGlitterStyle = (index) => {
+  const coords = getHoverGlitterCoords(index)
+  const size = (Math.sin(index * 456.78) * 0.5 + 0.5) * 2.5 + 1.5 // 1.5px to 4.0px
+  
+  const delay = (Math.sin(index * 789.12) * 0.5 + 0.5) * 2 // 0s to 2s
+  const duration = (Math.cos(index * 321.09) * 0.5 + 0.5) * 4 + 4 // 4s to 8s (slow rotation)
+  
+  let isStarShape = false
+  if (effectType.value === 'star') {
+    isStarShape = (index % 4 !== 0) // 75% stars
+  } else if (effectType.value === 'dust') {
+    isStarShape = false
+  } else if (effectType.value === 'stardust' || effectType.value === 'winter_stardust') {
+    isStarShape = (index % 2 === 0) // 50% stars, 50% round dots
+  }
+  
+  const baseStyle = {
+    left: `${coords.x}%`,
+    top: `${coords.y}%`,
+    width: `${size}px`,
+    height: `${size}px`,
+    animationDelay: `${delay}s`,
+    animationDuration: `${duration}s`,
+    position: 'absolute',
+    pointerEvents: 'none',
+  }
+  
+  if (isStarShape) {
+    return {
+      ...baseStyle,
+      width: `${size * 2.5}px`,
+      height: `${size * 2.5}px`,
+      transform: 'translate(-50%, -50%)',
+      background: 'radial-gradient(circle, #FFFFFF 20%, rgba(255, 255, 255, 0.45) 60%, transparent 80%)',
+      clipPath: 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)',
+    }
+  } else {
+    return {
+      ...baseStyle,
+      transform: 'translate(-50%, -50%)',
+      borderRadius: '50%',
+      background: 'radial-gradient(circle, #FFFFFF 30%, rgba(255, 255, 255, 0.35) 70%, transparent 100%)',
+    }
+  }
+}
+
+const getDynamicGlitterStyle = (index) => {
+  const coords = getHoverGlitterCoords(index)
+  
+  // Calculate distance between particle coords and mouse coordinates in percentage
+  const dx = coords.x - mouseX.value
+  const dy = coords.y - mouseY.value
+  const dist = Math.sqrt(dx * dx + dy * dy) // distance in percentage units (0 to 100)
+  
+  // Spotlight radius: 25% of the container size
+  const maxDistance = 25
+  
+  let opacity = 0
+  if (dist < maxDistance) {
+    // Smooth transition from 100% opacity to 0% at the edge of the spotlight
+    opacity = 0.85 * (1 - dist / maxDistance)
+  }
+  
+  return {
+    opacity: opacity,
+    transition: 'opacity 0.2s ease-out'
+  }
+}
+
 const circleStyle = computed(() => {
   if (!isHovered.value) {
     return {
@@ -626,22 +813,41 @@ const generateStars = () => {
   let id = 0
   const maxAttempts = 120
 
-  const tryAddStar = (group, size, getCoords, minDist) => {
+  const tryAddStar = (group, size, getCoords, minDist, forcedType = null) => {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      let { x, y, angle } = getCoords()
+      let type = forcedType
+      if (!type) {
+        if (effectType.value === 'snow') {
+          type = 'snow'
+        } else if (effectType.value === 'winter_stardust') {
+          type = Math.random() < 0.33 ? 'snow' : (Math.random() > 0.5 ? 'dust' : 'star')
+        } else if (effectType.value === 'dust') {
+          type = 'dust'
+        } else if (effectType.value === 'star') {
+          type = 'star'
+        } else {
+          type = Math.random() > 0.5 ? 'dust' : 'star'
+        }
+      }
+
+      let { x, y, angle, isOutside } = getCoords()
       
-      // Override start coordinates for pearls (spawn at bottom area of circle)
-      if (effectType.value === 'pearl') {
-        x = 15 + Math.random() * 70 // 15% to 85% width
-        y = 75 + Math.random() * 20 // bottom 75% to 95% height
+      // Override start coordinates for snow (random screen-wide spawn)
+      if (type === 'snow-fg') {
+        // Foreground snow particles spawn on the middle sides of the character (22% to 38%, or 62% to 78%)
+        x = Math.random() < 0.5 ? 22 + Math.random() * 16 : 62 + Math.random() * 16
+        y = 15 + Math.random() * 70
+        isOutside = false
       }
       
-      // Check distance to all already placed stars to avoid clumping
+      // Check distance to all already placed stars to avoid clumping (skip for sparks, snow, and snow-fg)
       let collision = false
-      for (const existing of list) {
-        if (distance(x, y, existing.x, existing.y) < minDist) {
-          collision = true
-          break
+      if (type !== 'snow' && type !== 'snow-fg') {
+        for (const existing of list) {
+          if (existing.type !== 'snow' && distance(x, y, existing.x, existing.y) < minDist) {
+            collision = true
+            break
+          }
         }
       }
       
@@ -656,36 +862,32 @@ const generateStars = () => {
         let driftY = -(30 + Math.random() * 20)
         let driftRotate = 0
         
-        let type = 'star'
         let shapeIndex = 0
         let starColor = null
         let starGlow = null
         
-        if (effectType.value === 'sparks') {
-          animationClass = 'animate-spark-fly'
-          zIndex = 12
-          driftX = (Math.random() - 0.5) * 45
-          driftY = -(90 + Math.random() * 60)
-          const rotateAngle = Math.atan2(driftY, driftX) * 180 / Math.PI + 90
-          driftRotate = rotateAngle
-          shapeIndex = Math.floor(Math.random() * 3)
-          duration = 0.6 + Math.random() * 0.7
-          type = 'spark'
-        } else if (effectType.value === 'fireworks') {
-          // Fireworks mode: random mix of star sparkles, bokeh dust, and flying sparks
-          const roll = Math.random()
-          if (roll < 0.34) {
-            // --- Flying spark ember ---
-            animationClass = 'animate-spark-fly'
-            zIndex = 11
-            driftX = (Math.random() - 0.5) * 65
-            driftY = -(20 + Math.random() * 90)
-            const rotateAngle = Math.atan2(driftY, driftX) * 180 / Math.PI + 90
-            driftRotate = rotateAngle
-            shapeIndex = Math.floor(Math.random() * 3)
-            duration = 0.5 + Math.random() * 0.8
-            type = 'spark'
-          } else if (roll < 0.67) {
+        if (type === 'snow') {
+          animationClass = 'animate-crystal-spin'
+          zIndex = 4 // Render behind the character container (z-[15])
+          driftX = 0
+          driftY = 0
+          driftRotate = 0
+          // Slow spin cycle: 8.0s to 15.0s per rotation
+          duration = 8.0 + ((id * 0.73) % 7.0)
+          // 4 shapes: 0, 1, 2, or 3
+          shapeIndex = id % 4
+        } else if (type === 'snow-fg') {
+          animationClass = 'animate-crystal-spin'
+          zIndex = 16 // Render in front of the character container (z-[15])
+          driftX = 0
+          driftY = 0
+          driftRotate = 0
+          // Slightly faster/different cycle for foreground variety: 7.0s to 12.0s
+          duration = 7.0 + ((id * 0.59) % 5.0)
+          shapeIndex = id % 4
+        } else if (effectType.value === 'winter_stardust') {
+          // Winter Stardust mode: random mix of star sparkles and bokeh dust
+          if (type === 'dust') {
             // --- Bokeh dust bubble ---
             const animDustOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse']
             animationClass = animDustOpts[Math.floor(Math.random() * animDustOpts.length)]
@@ -695,7 +897,6 @@ const generateStars = () => {
             driftRotate = 0
             shapeIndex = 0
             duration = 2.5 + Math.random() * 2.5
-            type = 'dust'
           } else {
             // --- Sparkle star ---
             const animStarOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer']
@@ -707,7 +908,6 @@ const generateStars = () => {
             driftRotate = rotateDir * (10 + Math.random() * 20)
             shapeIndex = Math.floor(Math.random() * 2)
             duration = 1.8 + Math.random() * 2.2
-            type = 'star'
           }
         } else if (group === 'large') {
           const animOptions = ['animate-fore-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer']
@@ -717,7 +917,7 @@ const generateStars = () => {
           driftY = (Math.random() - 0.5) * 12
           const rotateDir = Math.random() > 0.5 ? 1 : -1
           driftRotate = rotateDir * (15 + Math.random() * 15)
-          shapeIndex = Math.floor(Math.random() * 2)
+          shapeIndex = Math.floor(Math.random() * 3)
           
           if (effectType.value === 'dust') {
             type = 'dust'
@@ -764,12 +964,26 @@ const generateStars = () => {
             shapeIndex = type === 'dust' ? 1 : 0
           }
         }
+
+        // Render on top of character card (z-15) if spawned inside card radius (skip for snow/snow-fg to keep character clear)
+        if (type !== 'snow' && type !== 'snow-fg' && isOutside === false) {
+          zIndex = 16
+        }
         
+        // For stardust/star/dust effects, force main diagonal (top-left & bottom-right) to be in foreground, and opposite diagonal to be in background
+        if (['stardust', 'star', 'dust'].includes(effectType.value)) {
+          const isMainDiagonal = (x <= 53 && y <= 53) || (x >= 47 && y >= 47)
+          zIndex = isMainDiagonal ? 16 : 4
+        }
+        
+        // Vary sizes between 0.4x and 1.2x (size range: 9px to 40px)
+        const isSnowFlake = effectType.value === 'snow'
+        const sizeMultiplier = isSnowFlake ? (0.4 + ((id * 0.17) % 0.8)) : 1
         const outerStyle = {
           left: `${x}%`,
           top: `${y}%`,
-          width: `${size}px`,
-          height: `${size}px`,
+          width: `${size * sizeMultiplier}px`,
+          height: `${size * sizeMultiplier}px`,
           transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
           zIndex,
           '--dest-x': `${x - 50}%`,
@@ -784,10 +998,11 @@ const generateStars = () => {
           animationDuration: `${duration}s`,
           '--drift-x': `${driftX}px`,
           '--drift-y': `${driftY}px`,
-          '--drift-rotate': `${driftRotate ? `${driftRotate}deg` : '0deg'}`
+          '--drift-rotate': `${driftRotate ? `${driftRotate}deg` : '0deg'}`,
+          '--drift-sign': driftX > 0 ? 1 : -1
         }
 
-        // fireworks mode uses the same drift vars as stardust/sparks — no extra block needed
+        // winter_stardust mode uses the same drift vars as stardust — no extra block needed
         
         list.push({
           id: id++,
@@ -795,7 +1010,7 @@ const generateStars = () => {
           x,
           y,
           shapeIndex,
-          type,
+          type: type === 'snow-fg' ? 'snow' : type,
           animationClass,
           color: starColor,
           glow: starGlow,
@@ -808,46 +1023,160 @@ const generateStars = () => {
     return false
   }
 
-  const isSparks = effectType.value === 'sparks'
-  const isFireworks = effectType.value === 'fireworks'
+  const isWinterStardust = effectType.value === 'winter_stardust'
+  const isSnow = effectType.value === 'snow'
+  
+  const getStratifiedSquareCoords = (index, count, halfWidth, maxInsideProb = 0.05) => {
+    // Distribute stars along the 4 edges of the square
+    let baseSide = 0
+    let localOffsetRatio = 0 // ranges from 0 to 1 for that specific edge
+    const sideRatio = index / count
+    
+    // For stardust/star/dust effects, skew placement: 70% main diagonal (TL/BR), 30% opposite diagonal (TR/BL)
+    if (['stardust', 'star', 'dust'].includes(effectType.value)) {
+      if (sideRatio < 0.35) { // 35% Top-Left diagonal
+        if (sideRatio < 0.175) {
+          baseSide = 2 // Left edge (top half)
+          localOffsetRatio = (sideRatio / 0.175) * 0.5
+        } else {
+          baseSide = 0 // Top edge (left half)
+          localOffsetRatio = ((sideRatio - 0.175) / 0.175) * 0.5
+        }
+      } else if (sideRatio < 0.70) { // 35% Bottom-Right diagonal
+        if (sideRatio < 0.525) {
+          baseSide = 3 // Right edge (bottom half)
+          localOffsetRatio = 0.5 + ((sideRatio - 0.35) / 0.175) * 0.5
+        } else {
+          baseSide = 1 // Bottom edge (right half)
+          localOffsetRatio = 0.5 + ((sideRatio - 0.525) / 0.175) * 0.5
+        }
+      } else if (sideRatio < 0.85) { // 15% Top-Right diagonal (thinner)
+        if (sideRatio < 0.775) {
+          baseSide = 0 // Top edge (right half)
+          localOffsetRatio = 0.5 + ((sideRatio - 0.70) / 0.075) * 0.5
+        } else {
+          baseSide = 3 // Right edge (top half)
+          localOffsetRatio = ((sideRatio - 0.775) / 0.075) * 0.5
+        }
+      } else { // 15% Bottom-Left diagonal (thinner)
+        if (sideRatio < 0.925) {
+          baseSide = 1 // Bottom edge (left half)
+          localOffsetRatio = ((sideRatio - 0.85) / 0.075) * 0.5
+        } else {
+          baseSide = 2 // Left edge (bottom half)
+          localOffsetRatio = 0.5 + ((sideRatio - 0.925) / 0.075) * 0.5
+        }
+      }
+    } else {
+      // Even 25% distribution on each edge
+      baseSide = Math.floor(sideRatio * 4)
+      localOffsetRatio = (sideRatio * 4) - baseSide
+    }
+    
+    const baseOffset = (localOffsetRatio - 0.5) * 2 * halfWidth
+    
+    // 5% chance to spawn slightly inside the card border, 95% outside
+    const isOutside = Math.random() > maxInsideProb
+    const offset = isOutside 
+      ? 2 + Math.random() * 26  // 2% to 28% outside the border (wider spread)
+      : -Math.random() * 3  // up to -3% inside the border (only at the edges, never center)
+      
+    let x = 50
+    let y = 50
+    
+    if (baseSide === 0) { // Top edge
+      x = 50 + baseOffset
+      y = 50 - halfWidth - offset
+    } else if (baseSide === 1) { // Bottom edge
+      x = 50 + baseOffset
+      y = 50 + halfWidth + offset
+    } else if (baseSide === 2) { // Left edge
+      x = 50 - halfWidth - offset
+      y = 50 + baseOffset
+    } else { // Right edge
+      x = 50 + halfWidth + offset
+      y = 50 + baseOffset
+    }
+    
+    // Add wider random jitter along the edge to look organic and less aligned
+    const jitter = (Math.random() - 0.5) * 22
+    if (baseSide === 0 || baseSide === 1) {
+      x += jitter
+    } else {
+      y += jitter
+    }
+    
+    const angle = Math.atan2(y - 50, x - 50) * 180 / Math.PI
+    return { x, y, angle, isOutside }
+  }
 
-  // fireworks needs more particles to make all three types visible simultaneously
-  const largeCount = (isSparks || isFireworks) ? 35 : 20
-  const largeDist = (isSparks || isFireworks) ? 7.5 : 9.5
+  const isStardust = ['stardust', 'star', 'dust'].includes(effectType.value)
+
+  // 2. Large Stars (Size 22px-34px, halfWidth 31%, min distance 9.5%)
+  const largeCount = isWinterStardust ? 12 : (isSnow ? 30 : (isStardust ? 24 : 10))
+  const largeDist = isWinterStardust ? 7.5 : (isStardust ? 5.5 : 9.5)
   for (let i = 0; i < largeCount; i++) {
     tryAddStar('large', 22 + Math.random() * 12, () => {
-      const angle = Math.random() * 360
-      const radius = 38 + Math.random() * 10
-      const x = 50 + Math.cos(angle * Math.PI / 180) * radius
-      const y = 50 + Math.sin(angle * Math.PI / 180) * radius
-      return { x, y, angle }
+      if (isSnow) {
+        return getStratifiedSquareCoords(i, largeCount, 33, 0.18)
+      }
+      return getStratifiedSquareCoords(i, largeCount, 31, 0.05)
     }, largeDist)
   }
 
-  // 2. Medium Stars (Circumference: size 12px-22px, radius 38% to 48% from center, min distance 7%)
-  const mediumCount = (isSparks || isFireworks) ? 80 : 40
-  const mediumDist = (isSparks || isFireworks) ? 5.5 : 7
+  // 3. Medium Stars (Size 12px-22px, halfWidth 32%, min distance 7%)
+  const mediumCount = isWinterStardust ? 25 : (isSnow ? 55 : (isStardust ? 48 : 20))
+  const mediumDist = isWinterStardust ? 5.5 : (isStardust ? 4.0 : 7)
   for (let i = 0; i < mediumCount; i++) {
     tryAddStar('medium', 12 + Math.random() * 10, () => {
-      const angle = Math.random() * 360
-      const radius = 38 + Math.random() * 10
-      const x = 50 + Math.cos(angle * Math.PI / 180) * radius
-      const y = 50 + Math.sin(angle * Math.PI / 180) * radius
-      return { x, y, angle }
+      if (isSnow) {
+        return getStratifiedSquareCoords(i, mediumCount, 33, 0.18)
+      }
+      return getStratifiedSquareCoords(i, mediumCount, 32, 0.05)
     }, mediumDist)
   }
 
-  // 3. Tiny Dust Particles (Circumference: size 4px-10px, radius 43% to 48% from center, min distance 4.5%)
-  const tinyCount = isFireworks ? 180 : (isSparks ? 140 : 80)
-  const tinyDist = (isSparks || isFireworks) ? 3.5 : 4.5
+  // 4. Tiny Dust Particles (Size 4px-10px, halfWidth 33%, min distance 4.5%)
+  const tinyCount = isWinterStardust ? 45 : (isSnow ? 75 : (isStardust ? 65 : 35))
+  const tinyDist = isWinterStardust ? 3.5 : (isStardust ? 2.2 : 4.5)
   for (let i = 0; i < tinyCount; i++) {
     tryAddStar('tiny', 4 + Math.random() * 6, () => {
-      const angle = Math.random() * 360
-      const radius = 43 + Math.random() * 5
+      if (isSnow) {
+        return getStratifiedSquareCoords(i, tinyCount, 33, 0.18)
+      }
+      return getStratifiedSquareCoords(i, tinyCount, 33, 0.05)
+    }, tinyDist)
+  }
+
+  // 5. Extra random corners/side sparkles (focus on filling card corners/sides organically)
+  const sideCount = isSnow ? 0 : (isStardust ? 14 : 8)
+  for (let i = 0; i < sideCount; i++) {
+    tryAddStar('medium', 10 + Math.random() * 8, () => {
+      const isLeft = Math.random() > 0.5
+      const angle = isLeft 
+        ? 135 + Math.random() * 90  // Left side/corners (135 to 225 deg)
+        : -45 + Math.random() * 90  // Right side/corners (-45 to 45 deg)
+      
+      const radius = 34 + Math.random() * 14
       const x = 50 + Math.cos(angle * Math.PI / 180) * radius
       const y = 50 + Math.sin(angle * Math.PI / 180) * radius
-      return { x, y, angle }
-    }, tinyDist)
+      const isOutside = true
+      return { x, y, angle, isOutside }
+    }, isStardust ? 3.5 : 6.0)
+  }
+
+  // 6. Foreground Snow Particles (overlapping on top of character, but away from center)
+  if (isSnow || isWinterStardust) {
+    const fgCount = isWinterStardust ? 2 : 5
+    for (let i = 0; i < fgCount; i++) {
+      tryAddStar('large', 20 + Math.random() * 10, () => ({ x: 50, y: 50, angle: 0, isOutside: false }), 0, 'snow-fg')
+    }
+    for (let i = 0; i < fgCount; i++) {
+      tryAddStar('medium', 10 + Math.random() * 8, () => ({ x: 50, y: 50, angle: 0, isOutside: false }), 0, 'snow-fg')
+    }
+    for (let i = 0; i < fgCount; i++) {
+      tryAddStar('tiny', 4 + Math.random() * 5, () => ({ x: 50, y: 50, angle: 0, isOutside: false }), 0, 'snow-fg')
+    }
   }
 
   return list
@@ -1003,9 +1332,12 @@ onMounted(() => {
   showRewardAnimation.value =
     showAnimFromState ?? Number(sessionStorage.getItem('SHOW_REWARD_ANIMATION') || '0')
 
-  const typeVal = typeFromState !== undefined && typeFromState !== null ? typeFromState : sessionStorage.getItem('EFFECT_TYPE')
+  let typeVal = typeFromState !== undefined && typeFromState !== null ? typeFromState : sessionStorage.getItem('EFFECT_TYPE')
+  if (typeVal === 'fireworks') {
+    typeVal = 'winter_stardust'
+  }
   if (typeVal !== null) {
-    effectType.value = typeVal
+    effectType.value = typeVal === 'sparks' ? 'snow' : typeVal
   }
 
   const colorVal = colorFromState !== undefined && colorFromState !== null ? colorFromState : sessionStorage.getItem('EFFECT_COLOR')
@@ -1163,17 +1495,6 @@ onMounted(async () => {
 .with-scroll {
   scrollbar-width: thin;
   scrollbar-color: #9a9a9a transparent; /* thumb dan track */
-}
-
-.circle-mask {
-  -webkit-mask-image: url('~/assets/images/circle.png');
-  mask-image: url('~/assets/images/circle.png');
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
 }
 
 .energy-particle-container {
@@ -1534,19 +1855,19 @@ onMounted(async () => {
   }
 }
 
-/* Flying Sparks (Thin Motion-Blurred Embers) */
+/* Flying Sparks (Thin Motion-Blurred Embers - Straight Line) */
 @keyframes flySpark {
   0% {
     opacity: 0;
-    transform: translate(0, 0) rotate(var(--drift-rotate, 0deg)) scaleX(0.45) scaleY(0.45);
+    transform: translate(0, 0) rotate(var(--drift-rotate, 0deg)) scaleY(0.3) scaleX(0.5);
   }
   15% {
     opacity: 1;
-    transform: translate(calc(var(--drift-x) * 0.15), calc(var(--drift-y) * 0.15)) rotate(var(--drift-rotate, 0deg)) scaleX(0.85) scaleY(1.95);
+    transform: translate(calc(var(--drift-x) * 0.15), calc(var(--drift-y) * 0.15)) rotate(var(--drift-rotate, 0deg)) scaleY(1.2) scaleX(1);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--drift-rotate, 0deg)) scaleX(0.12) scaleY(3.1);
+    transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--drift-rotate, 0deg)) scaleY(0.2) scaleX(0.2);
   }
 }
 
@@ -1554,6 +1875,101 @@ onMounted(async () => {
   animation-name: flySpark;
   animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
   animation-iteration-count: infinite;
+}
+
+/* Symmetrical Crystal Rotation and Glint Animation (Independent Inner Layer) */
+@keyframes crystalSpinAndGlint {
+  0% {
+    transform: scale(0.9) rotate(0deg);
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    opacity: 0.5;
+  }
+  22% {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    transform: scale(0.9) rotate(79.2deg);
+    opacity: 0.5;
+  }
+  /* Specular Glint 1 at 90 degrees */
+  25% {
+    filter: drop-shadow(0 0 6px #FFFFFF) drop-shadow(0 0 15px #FFFFFF) drop-shadow(0 0 22px #FFFFFF);
+    stroke: #E0F7FA;
+    transform: scale(1.45) rotate(90deg);
+    opacity: 0.95;
+  }
+  28% {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    transform: scale(0.9) rotate(100.8deg);
+    opacity: 0.5;
+  }
+  72% {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    transform: scale(0.9) rotate(259.2deg);
+    opacity: 0.5;
+  }
+  /* Specular Glint 2 at 270 degrees */
+  75% {
+    filter: drop-shadow(0 0 6px #FFFFFF) drop-shadow(0 0 15px #FFFFFF) drop-shadow(0 0 22px #FFFFFF);
+    stroke: #E0F7FA;
+    transform: scale(1.45) rotate(270deg);
+    opacity: 0.95;
+  }
+  78% {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    transform: scale(0.9) rotate(280.8deg);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(0.9) rotate(360deg);
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+    stroke: #FFFFFF;
+    opacity: 0.5;
+  }
+}
+
+.animate-crystal-spin {
+  animation-name: crystalSpinAndGlint;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Intense welding arc flash glow & flicker */
+@keyframes weldingFlash {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+    filter: blur(15px) drop-shadow(0 0 15px var(--glow-color, #FFF));
+  }
+  20% {
+    opacity: 0.45;
+    transform: scale(0.92);
+    filter: blur(12px) drop-shadow(0 0 10px var(--glow-color, #FFF));
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: blur(18px) drop-shadow(0 0 25px #FFF);
+  }
+  45% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+  75% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 /* Portal Swirling Cosmic Vortex Styles */
@@ -1646,5 +2062,23 @@ onMounted(async () => {
     opacity: 0.85;
     transform: scale(1.03) rotate(var(--lightning-rot, 0deg));
   }
+}
+
+/* Hover Glitter / Dust Particles (twinkles in place to form texture) */
+@keyframes hoverGlitter {
+  0% {
+    transform: translate(-50%, -50%) scale(1.0) rotate(0deg);
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.0) rotate(360deg);
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45));
+  }
+}
+
+.animate-hover-glitter {
+  animation-name: hoverGlitter;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 </style>

@@ -534,7 +534,8 @@ definePageMeta({
       showEffect.value = data.show_reward_animation
 
       const effectType = useState('effect_type', () => 'star')
-      effectType.value = data.effect_type || 'star'
+      const rawEffectType = data.effect_type || 'star'
+      effectType.value = rawEffectType === 'fireworks' ? 'winter_stardust' : rawEffectType
 
       const effectColor = useState('effect_color', () => 'gold')
       effectColor.value = data.effect_color || 'gold'
@@ -542,7 +543,7 @@ definePageMeta({
       // Also persist to sessionStorage so character page can recover on refresh
       if (import.meta.client) {
         sessionStorage.setItem('SHOW_REWARD_ANIMATION', String(data.show_reward_animation ?? 0))
-        sessionStorage.setItem('EFFECT_TYPE', data.effect_type || 'star')
+        sessionStorage.setItem('EFFECT_TYPE', rawEffectType === 'fireworks' ? 'winter_stardust' : rawEffectType)
         sessionStorage.setItem('EFFECT_COLOR', data.effect_color || 'gold')
       }
     }
