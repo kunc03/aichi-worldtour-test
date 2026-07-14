@@ -2,6 +2,7 @@
 
 import type { Plugin } from 'vite'
 import Aura from '@primevue/themes/aura'
+import pkg from './package.json'
 
 const ensureSsrEntryHasSemicolon = (): Plugin => {
   return {
@@ -88,6 +89,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
+      version: pkg.version,
       API_URL: process.env.API_URL,
       GOOGLE_API: process.env.GOOGLE_API,
       APP_NAME: process.env.APP_NAME,

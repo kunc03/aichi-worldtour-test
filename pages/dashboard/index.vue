@@ -112,6 +112,10 @@
         </SwiperSlide>
       </Swiper>
     </div>
+    <!-- Versioning -->
+    <div class="text-center text-[15px] text-[var(--primary)] mt-4 mb-24 opacity-60">
+      v{{ version }}
+    </div>
   </div>
 
   <Dialog
@@ -177,6 +181,8 @@ import { useI18n } from 'vue-i18n'
 const router = useRouter()
 
 const config = useRuntimeConfig()
+
+const version = computed(() => config.public.version || '1.0.0')
 
 definePageMeta({
   middleware: ['auth'],

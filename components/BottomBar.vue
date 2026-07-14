@@ -166,14 +166,23 @@ const handleItems = () => {
         return
       }
 
-      const normalizedKey = key.toLowerCase()
-
-      if (normalizedKey.includes('character', 'point') || normalizedKey.includes('collection')) {
-        router.push('/history')
-      } else if (normalizedKey.includes('prize')) {
-        router.push('/prize')
-      } else if (normalizedKey.includes('page')) {
-        router.push('/dashboard')
+      if (item.link_type === 'internal') {
+        if (item.internal_page === 'history_exp') {
+          router.push('/prize-by-level')
+          return
+        } else if (item.internal_page === 'history') {
+          router.push('/history')
+          return
+        } else if (item.internal_page === 'prize') {
+          router.push('/prize')
+          return
+        } else if (item.internal_page === 'dashboard') {
+          router.push('/dashboard')
+          return
+        } else if (item.internal_page === 'profile') {
+          router.push('/profile')
+          return
+        }
       }
     }
 
