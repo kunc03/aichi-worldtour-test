@@ -34,7 +34,7 @@
         }}
       </h1>
       <div class="flex flex-col px-3 grow">
-        <div class="flex flex-col w-full text-exd-gray-scorpion text-1416">
+        <div v-if="store.exp" class="flex flex-col w-full text-exd-gray-scorpion text-1416">
         <!-- Player Name Row -->
           <div
             class="flex items-center justify-between py-4 border-b border-b-exd-light-grey px-7"
@@ -94,6 +94,7 @@
             </p>
           </div>
         </div>
+        
         <div
           v-for="(item, index) in visibleRegisterFields"
           :key="index"
