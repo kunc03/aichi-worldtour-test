@@ -112,6 +112,11 @@
         </SwiperSlide>
       </Swiper>
     </div>
+
+    <!-- Versioning -->
+    <div class="text-center text-[10px] text-exd-gray-scorpion mt-4 mb-24 opacity-60">
+      v{{ version }}
+    </div>
   </div>
 
   <Dialog
@@ -168,6 +173,9 @@ import arrow from '~/assets/images/arrow.svg'
 import { useRouter } from 'vue-router'
 import { store } from '~/stores/dashboard.js'
 import close from '~/assets/images/close.svg'
+import pkg from '~/package.json'
+
+const version = pkg.version
 
 import 'swiper/css'
 import 'swiper/css/pagination'
