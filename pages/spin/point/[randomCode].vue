@@ -152,7 +152,7 @@ const hasModal = ref(false)
 const handleShowDialog = () => (hasModal.value = true)
 const handleCloseDialog = () => (hasModal.value = false)
 
-const isHiding = ref(false)
+const isHiding = ref(true)
 const modalLogin = ref(false)
 const showPointOnly = ref(false)
 
@@ -253,6 +253,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
 .notif {
   position: absolute;
   display: flex;
