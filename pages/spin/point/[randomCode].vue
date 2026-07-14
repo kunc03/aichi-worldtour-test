@@ -12,6 +12,26 @@
   >
     <SparkleStart v-if="!worldTour" className="top-3 z-30" />
 
+    <div
+      :class="{ notif: true, hide: isHiding }"
+      class="flex items-center justify-center"
+    >
+      <img
+        v-if="gacha?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon"
+        :src="gacha?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon"
+        alt="icon gift"
+        class="w-8 h-8"
+      />
+      <p
+        class="font-bold text-[12px] text-white"
+        style="-webkit-text-fill-color: #ffffff"
+      >
+        {{
+          gacha?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_text
+        }}
+      </p>
+    </div>
+
     <img
       v-if="worldTour"
       src="/assets/images/ko.png"
@@ -132,6 +152,7 @@ const hasModal = ref(false)
 const handleShowDialog = () => (hasModal.value = true)
 const handleCloseDialog = () => (hasModal.value = false)
 
+const isHiding = ref(false)
 const modalLogin = ref(false)
 const showPointOnly = ref(false)
 
@@ -185,6 +206,15 @@ const handleKeydown = (event) => {
   }
 }
 
+watchEffect(() => {
+  if (
+    !gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon &&
+    !gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_text
+  ) {
+    isHiding.value = true
+  }
+})
+
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
 })
@@ -223,6 +253,25 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.notif {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px 30px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  top: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.638);
+
+  animation: slideIn 0.3s ease-out forwards;
+}
+
+.notif.hide {
+  animation: slideOut 0.3s ease-in forwards;
+}
+
 @keyframes sparkle {
   0%,
   100% {
