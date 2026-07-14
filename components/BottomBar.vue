@@ -160,15 +160,11 @@ const handleItems = () => {
     const label = item.footer_title_name?.value || ''
     const key = item.footer_title_name?.key
 
-    console.log('item', item.internal_page)
-
     const onClick = () => {
       if (isExternal) {
         window.open(item.external_url, '_blank')
         return
       }
-
-      const normalizedKey = key.toLowerCase()
 
       if (item.link_type === 'internal') {
         if (item.internal_page === 'history_exp') {

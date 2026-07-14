@@ -112,9 +112,8 @@
         </SwiperSlide>
       </Swiper>
     </div>
-
     <!-- Versioning -->
-    <div class="text-center text-[10px] text-exd-gray-scorpion mt-4 mb-24 opacity-60">
+    <div class="text-center text-[15px] text-[var(--primary)] mt-4 mb-24 opacity-60">
       v{{ version }}
     </div>
   </div>
@@ -173,9 +172,6 @@ import arrow from '~/assets/images/arrow.svg'
 import { useRouter } from 'vue-router'
 import { store } from '~/stores/dashboard.js'
 import close from '~/assets/images/close.svg'
-import pkg from '~/package.json'
-
-const version = pkg.version
 
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -185,6 +181,8 @@ import { useI18n } from 'vue-i18n'
 const router = useRouter()
 
 const config = useRuntimeConfig()
+
+const version = computed(() => config.public.version || '1.0.0')
 
 definePageMeta({
   middleware: ['auth'],
