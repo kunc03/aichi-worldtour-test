@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-07-15
+
+### Added
+- Added dynamic EXP Rewards card display and optimized mobile grid layouts on the dashboard page (#14).
+- Added `exp-prize.png` icon asset to support dynamic EXP rewards card display (#14).
+
+### Changed
+- Refactored sharing pages to support Server-Side Rendering (SSR) and dynamic Open Graph (OG) tags for Facebook share compatibility (#14).
+- Updated Facebook sharing target URLs in gacha history and modal components to use the SSR share path (#14).
+
+### Fixed
+- Fixed SSR crash in `useFetchApi` by preventing server-side access to `localStorage` (#14).
+- Fixed page layout overflow issues by hiding horizontal scrolling on base/scroll container layouts (#14).
+- Fixed circle alignment and layout balance on the point spin page when `pointName` is empty (#15).
+
 ## [1.2.0] - 2026-07-15
 
 ### Added
