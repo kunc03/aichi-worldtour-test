@@ -112,6 +112,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/spin/**': { ssr: true },
+    '/share/**': { ssr: true },
   },
 
   tailwindcss: {

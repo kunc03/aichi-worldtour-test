@@ -557,7 +557,7 @@ const generateUrlToShare = () => {
     const locationId = historyDetailData.value?.location_id || 'unknown'
     const baseUrl = url || window.location.origin
 
-    const shareUrl = `${baseUrl}/share/${characterId}/${locationId}?t=${Date.now()}`
+    const shareUrl = `${baseUrl}/share/${characterId}/${locationId}`
 
     return {
       url: shareUrl,
