@@ -6,20 +6,20 @@
       :content="stripHtml(shareDetailData?.character_description)"
     />
 
-    <Meta name="og:url" :content="`${url}/${charId}/${spotId}`" />
-    <Meta name="og:type" content="website" />
-    <Meta name="og:title" :content="shareDetailData?.character_name" />
+    <Meta property="og:url" :content="`${url}/share/${charId}/${spotId}`" />
+    <Meta property="og:type" content="website" />
+    <Meta property="og:title" :content="shareDetailData?.character_name" />
     <Meta
-      name="og:description"
+      property="og:description"
       :content="stripHtml(shareDetailData?.character_description)"
     />
-    <Meta name="og:image" :content="shareDetailData?.character_image" />
+    <Meta property="og:image" :content="shareDetailData?.character_image" />
     <Meta
-      name="og:image:secure_url"
+      property="og:image:secure_url"
       :content="shareDetailData?.character_image"
     />
-    <Meta name="og:image:width" content="200" />
-    <Meta name="og:image:height" content="200" />
+    <Meta property="og:image:width" content="200" />
+    <Meta property="og:image:height" content="200" />
     <Meta name="twitter:card" content="summary_large_image" />
     <Meta name="twitter:title" :content="shareDetailData?.character_name" />
     <Meta
@@ -292,62 +292,57 @@ const isValidPath = computed(() => {
 
 const showSuccessPopup = ref(false)
 
-const fetchingShareData = async () => {
-  try {
-    isFetching.value = true
-    let payload = {
-      character_id: charId,
-      location_id: spotId,
-    }
-
-    const { data, error } = await useAsyncData(() =>
-      useFetchApi('POST', 'share', { body: payload })
-    )
-
-    if (data.value) {
-      shareDetailData.value = data.value.data
-      // handleRarity(data.value.data.character_rarity_image_in_gacha_history)
-      handleRarity(data.value.data.character_rarity)
-
-      star1.value = calculateStar(data.value.data.character_star1)
-      star2.value = calculateStar(data.value.data.character_star2)
-      star3.value = calculateStar(data.value.data.character_star3)
-
-      star1Name.value = data.value.data.character_star_name1
-      star2Name.value = data.value.data.character_star_name2
-      star3Name.value = data.value.data.character_star_name3
-
-      socialMediaLinks.value = [
-        { url: data.value.data.character_web1_url, src: web1, alt: 'Web 1' },
-        { url: data.value.data.character_web2_url, src: web2, alt: 'Web 2' },
-        { url: data.value.data.character_web3_url, src: web3, alt: 'Web 3' },
-        { url: data.value.data.character_line_url, src: line, alt: 'Line' },
-        { url: data.value.data.character_x_url, src: x, alt: 'X (Twitter)' },
-        {
-          url: data.value.data.character_fb_url,
-          src: facebook,
-          alt: 'Facebook',
-        },
-        {
-          url: data.value.data.character_ig_url,
-          src: instagram,
-          alt: 'Instagram',
-        },
-        { url: data.value.data.character_tt_url, src: tiktok, alt: 'TikTok' },
-      ].filter((link) => link.url)
-    }
-
-    if (error.value) {
-      console.log(error.value)
-    }
-  } catch (error) {
-    console.log(error)
-  } finally {
-    isFetching.value = false
+// Fetching share data synchronously for SSR support
+try {
+  let payload = {
+    character_id: charId,
+    location_id: spotId,
   }
-}
 
-fetchingShareData()
+  const { data, error } = await useAsyncData(`share-${charId}-${spotId}`, () =>
+    useFetchApi('POST', 'share', { body: payload })
+  )
+
+  if (data.value) {
+    shareDetailData.value = data.value.data
+    handleRarity(data.value.data.character_rarity)
+
+    star1.value = calculateStar(data.value.data.character_star1)
+    star2.value = calculateStar(data.value.data.character_star2)
+    star3.value = calculateStar(data.value.data.character_star3)
+
+    star1Name.value = data.value.data.character_star_name1
+    star2Name.value = data.value.data.character_star_name2
+    star3Name.value = data.value.data.character_star_name3
+
+    socialMediaLinks.value = [
+      { url: data.value.data.character_web1_url, src: web1, alt: 'Web 1' },
+      { url: data.value.data.character_web2_url, src: web2, alt: 'Web 2' },
+      { url: data.value.data.character_web3_url, src: web3, alt: 'Web 3' },
+      { url: data.value.data.character_line_url, src: line, alt: 'Line' },
+      { url: data.value.data.character_x_url, src: x, alt: 'X (Twitter)' },
+      {
+        url: data.value.data.character_fb_url,
+        src: facebook,
+        alt: 'Facebook',
+      },
+      {
+        url: data.value.data.character_ig_url,
+        src: instagram,
+        alt: 'Instagram',
+      },
+      { url: data.value.data.character_tt_url, src: tiktok, alt: 'TikTok' },
+    ].filter((link) => link.url)
+  }
+
+  if (error.value) {
+    console.log(error.value)
+  }
+} catch (error) {
+  console.log(error)
+} finally {
+  isFetching.value = false
+}
 
 const handleKeydown = (event) => {
   if (event.key === 'Enter') {

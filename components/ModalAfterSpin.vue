@@ -357,7 +357,8 @@ const shareToFacebook = () => {
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
         objectToShare.url
-      )}`
+      )}`,
+      '_blank'
     )
   } catch (error) {
     console.log(error)
