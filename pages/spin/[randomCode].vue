@@ -600,6 +600,12 @@ const nextToSpin = async () => {
     return
   }
 
+  const spinType = Number(useState('spin_type').value || 0)
+  if (spinType === 2) {
+    const slug = String(spinSlug.value).toUpperCase()
+    localStorage.removeItem(`${slug}_GACHA`)
+  }
+
   if (settings.value?.flow?.screens?.show_before_gacha_screen) {
     if (
       settings.value?.flow?.screens?.spin_gacha_1_screen?.show_point_screen &&
