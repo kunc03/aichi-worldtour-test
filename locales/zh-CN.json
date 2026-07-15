@@ -360,6 +360,8 @@
     "redemptionDate": "兑换日期",
     "expRewards": "EXP 奖品",
     "playerName": "玩家名字",
-    "zeny": "Zeny"
+    "zeny": "Zeny",
+    "prizeNotFound": "找不到奖品。",
+    "back": "返回"
 }
   

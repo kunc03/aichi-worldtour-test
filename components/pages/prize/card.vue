@@ -96,13 +96,17 @@ const props = defineProps({
   bgColor: {
     type: String,
   },
+  basePath: {
+    type: String,
+    default: '/prize',
+  },
 })
 
 const totalGift = ref(null)
 
 const router = useRouter()
 const settings = useState('settings')
-const handleGoToDetailRedeem = (id) => router.push(`/prize/${id}`)
+const handleGoToDetailRedeem = (id) => router.push(`${props.basePath}/${id}`)
 
 const formatDate = (datetime) => {
   const date = new Date(datetime)

@@ -60,6 +60,7 @@
           :bgColor="
             settings?.prize?.step_1?.to_be_redeemed?.image_background_color
           "
+          base-path="/prize-by-level"
         />
       </template>
     </div>
