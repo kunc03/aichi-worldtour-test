@@ -360,5 +360,7 @@
   "redemptionDate": "Redemption Date",
   "expRewards": "EXP Rewards",
   "playerName": "Player Name",
-  "zeny": "Zeny"
+  "zeny": "Zeny",
+  "prizeNotFound": "Prize not found.",
+  "back": "Back"
 }

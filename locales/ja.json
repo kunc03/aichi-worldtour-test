@@ -361,5 +361,7 @@
   "redemptionDate": "引換日",
   "expRewards": "EXP報酬一覧",
   "playerName": "プレイヤーネーム",
-  "zeny": "ゼニー"
+  "zeny": "ゼニー",
+  "prizeNotFound": "景品が見つかりませんでした。",
+  "back": "戻る"
 }

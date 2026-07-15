@@ -192,7 +192,7 @@
     :is-hidden-close="isHiddenClose"
   >
     <template v-slot:body>
-      <div class="flex flex-col items-center justify-center w-full gap-4 py-6">
+      <div class="flex flex-col items-center justify-center w-full gap-4 py-6 pb-4">
         <IconsWarning
           class="w-10 h-10"
           :style="{ color: settings?.global?.icon_color?.background }"
@@ -207,6 +207,13 @@
             {{ errorMessages }}
           </p>
         </div>
+        <SolidButton
+          v-if="prizeNotFoundMode"
+          :label="$t('back')"
+          :on-click="() => router.push(backRoute)"
+          :bgColor="settings?.prize?.step_1?.button_and_text_color?.background"
+          :textColor="settings?.prize?.step_1?.button_and_text_color?.color"
+        />
       </div>
     </template>
   </Modal>
@@ -244,6 +251,12 @@ const isLoading = ref(false)
 const isHiddenClose = ref(false)
 const errorMessages = ref('')
 const insufficientDialogVisible = ref(false)
+const prizeNotFoundMode = ref(false)
+const backRoute = ref('/prize')
+
+const handleCloseDialog = () => {
+  insufficientDialogVisible.value = false
+}
 
 const handleToggleModal = () => {
   if (disableRedeem.value) return
@@ -296,7 +309,18 @@ const fetchingPrizeData = async () => {
   try {
     disableRedeem.value = true
     isFetching.value = true
-    const { data } = await useFetchApi('GET', 'prizes/' + id)
+    const response = await useFetchApi('GET', 'prizes/' + id)
+
+    // Jika status false atau data null (misal: Prize not found)
+    if (!response?.status || response?.data === null) {
+      prizeNotFoundMode.value = true
+      isHiddenClose.value = true
+      errorMessages.value = response?.message || t('prizeNotFound')
+      insufficientDialogVisible.value = true
+      return
+    }
+
+    const data = response.data
     prizeDetailData.value = data
     sessionStorage.setItem('type', data?.type)
     checkPoint(data.point)
@@ -307,6 +331,11 @@ const fetchingPrizeData = async () => {
     disableRedeem.value = prizeDetailData.value.redeemable == false;
   } catch (error) {
     console.log(error)
+    const message = error?._data?.message || error?.message || t('prizeNotFound')
+    prizeNotFoundMode.value = true
+    isHiddenClose.value = true
+    errorMessages.value = message
+    insufficientDialogVisible.value = true
   } finally {
     isFetching.value = false
   }
@@ -437,6 +466,10 @@ onBeforeUnmount(() => {
 })
 
 onMounted(async () => {
+  // Tentukan halaman tujuan Back berdasarkan referrer
+  const referrer = document.referrer
+  backRoute.value = referrer.includes('/prize-by-level') ? '/prize-by-level' : '/prize'
+
   await loadGoogleMaps()
   await fetchingPrizeData()
 

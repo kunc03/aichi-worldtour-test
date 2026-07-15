@@ -360,6 +360,8 @@
   "redemptionDate": "Tanggal Penukaran",
   "expRewards": "Hadiah EXP",
   "playerName": "Nama Pemain",
-  "zeny": "Zeny"
+  "zeny": "Zeny",
+  "prizeNotFound": "Hadiah tidak ditemukan.",
+  "back": "Kembali"
 }
   
