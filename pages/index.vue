@@ -5,7 +5,7 @@
     @click="handleShowModal"
   >
     <!-- container scrollable -->
-    <div v-if="tapSplashScreen && isBackgroundReady" class="flex flex-col grow !bg-no-repeat !bg-center !bg-[length:100%_100%]" :style="{
+    <div v-if="tapSplashScreen && isBackgroundReady" class="flex flex-col grow !bg-cover !bg-no-repeat !bg-center" :style="{
       background:
         tapSplashScreen?.background.type === 'image'
           ? `url(${bgTapScreen})`
