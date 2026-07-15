@@ -8,20 +8,47 @@
     </p>
   </HeaderBar>
   <div class="flex flex-col gap-3 px-8 pt-32 text-black">
-    <div class="max-w-sm bg-white rounded-lg shadow">
-      <div class="w-full overflow-hidden rounded-t-lg">
-        <Skeleton v-if="isFetching" class="!w-full !h-full"></Skeleton>
-        <CharacterCard
-          v-else
-          :image="
-            historyDetailData.character_image != null
-              ? historyDetailData.character_image
-              : duck
-          "
-          :bgColor="
-            settings?.character_collection?.step_2_image_background_color
-          "
+    <div class="max-w-sm bg-white rounded-lg shadow relative">
+      <div class="w-full relative">
+        <!-- Outside Sparkles (rendered outside overflow-hidden, floats around card) -->
+        <CardSparkles
+          :show="showRewardAnimation"
+          :type="effectType"
+          :color="effectColor"
+          position="outside"
+          :stars="stars"
+          :active-colors="activeColors"
         />
+
+        <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
+        <div class="w-full overflow-hidden rounded-t-lg relative">
+          <Skeleton v-if="isFetching" class="!w-full !h-full"></Skeleton>
+          <template v-else>
+            <div class="relative w-full h-full">
+              <CharacterCard
+                :image="
+                  historyDetailData.character_image != null
+                    ? historyDetailData.character_image
+                    : duck
+                "
+                :bgColor="
+                  settings?.character_collection?.step_2_image_background_color
+                "
+                class="relative z-[10]"
+              />
+
+              <!-- Inside Sparkles (overlays on character image, clips at card edges) -->
+              <CardSparkles
+                :show="showRewardAnimation"
+                :type="effectType"
+                :color="effectColor"
+                position="inside"
+                :stars="stars"
+                :active-colors="activeColors"
+              />
+            </div>
+          </template>
+        </div>
       </div>
       <div class="flex flex-col gap-2 p-5">
         <div class="inline-flex items-center justify-between w-full gap-5 mb-2">
@@ -257,6 +284,8 @@
 </template>
 
 <script setup>
+import { resolveColors, hexToRgb, distance } from '~/utils/colorEffects'
+import { generateCardParticles } from '~/utils/particleGenerator'
 import duck from '~/assets/images/duck.svg'
 import download from '~/assets/images/download.svg'
 import facebook from '~/assets/images/facebook.svg'
@@ -303,6 +332,22 @@ const star2 = ref(0)
 const star3 = ref(0)
 const colorBg = ref('')
 const rarityImg = ref('')
+
+const showRewardAnimation = ref(0)
+const effectType = ref('')
+const effectColor = ref('gold')
+const stars = ref([])
+
+const activeColors = computed(() => resolveColors(effectColor.value))
+
+
+watch(effectType, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
+
+watch(effectColor, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
 
 const settings = useState('settings')
 
@@ -388,6 +433,18 @@ const fetchingHistoryData = async () => {
     isFetching.value = true
     const { data } = await useFetchApi('GET', 'history/' + id)
     historyDetailData.value = data
+
+    // Set sparkling effect details
+    showRewardAnimation.value = data.show_reward_animation ?? data.share?.show_reward_animation ?? 0
+    let typeVal = data.effect_type || ''
+    if (typeVal === 'fireworks') {
+      typeVal = 'winter_stardust'
+    } else if (typeVal === 'sparks') {
+      typeVal = 'snow'
+    }
+    effectType.value = typeVal
+    effectColor.value = data.effect_color || 'gold'
+    stars.value = generateCardParticles(effectType.value, activeColors.value)
 
     star1.value = calculateStar(data.character_star1)
     star2.value = calculateStar(data.character_star2)
@@ -701,6 +758,8 @@ watch(LOCALE, async (val) => {
     transform: translateX(100%);
   }
 }
+
+
 </style>
 
 <style scoped>
