@@ -136,6 +136,8 @@
             stroke-linejoin="round"
           >
             <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill="rgba(255, 255, 255, 0.25)" />
+            <!-- Glint Sparkle at top-right tip -->
+            <path d="M 17,5 L 17.5,6.5 L 19,7 L 17.5,7.5 L 17,9 L 16.5,7.5 L 15,7 L 16.5,6.5 Z" class="crystal-glint" :style="{ animationDelay: `${(star.id * 0.43) % 2.0}s`, animationDuration: `${1.2 + ((star.id * 0.29) % 1.5)}s` }" fill="#FFFFFF" stroke="none" stroke-width="0" />
           </svg>
 
           <svg
@@ -156,6 +158,8 @@
             <polyline points="4 16 8 12 4 8"></polyline>
             <polyline points="16 20 12 16 8 20"></polyline>
             <polyline points="8 4 12 8 16 4"></polyline>
+            <!-- Glint Sparkle at top-right tip (19.07, 4.93) -->
+            <path d="M 19,3 L 19.5,4.5 L 21,5 L 19.5,5.5 L 19,7 L 18.5,5.5 L 17,5 L 18.5,4.5 Z" class="crystal-glint" :style="{ animationDelay: `${(star.id * 0.43) % 2.0}s`, animationDuration: `${1.2 + ((star.id * 0.29) % 1.5)}s` }" fill="#FFFFFF" stroke="none" stroke-width="0" />
           </svg>
 
           <svg
@@ -177,6 +181,8 @@
             <path d="M5 8.5L3.34 12l3.66.5" />
             <path d="M19 15.5l1.66-3.5-3.66-.5" />
             <path d="M5 15.5L3.34 12l3.66-.5" />
+            <!-- Glint Sparkle at top-right tip (20.66, 7) -->
+            <path d="M 20,4 L 20.5,5.5 L 22,6 L 20.5,6.5 L 20,8 L 19.5,6.5 L 18,6 L 19.5,5.5 Z" class="crystal-glint" :style="{ animationDelay: `${(star.id * 0.43) % 2.0}s`, animationDuration: `${1.2 + ((star.id * 0.29) % 1.5)}s` }" fill="#FFFFFF" stroke="none" stroke-width="0" />
           </svg>
 
           <svg
@@ -196,6 +202,8 @@
             <path d="M10 18l2 2 2-2" />
             <path d="M6 10l-2 2 2 2" />
             <path d="M18 10l2 2-2 2" />
+            <!-- Glint Sparkle at top-right tip (18, 10) -->
+            <path d="M 18,6 L 18.5,7.5 L 20,8 L 18.5,8.5 L 18,10 L 17.5,8.5 L 16,8 L 17.5,7.5 Z" class="crystal-glint" :style="{ animationDelay: `${(star.id * 0.43) % 2.0}s`, animationDuration: `${1.2 + ((star.id * 0.29) % 1.5)}s` }" fill="#FFFFFF" stroke="none" stroke-width="0" />
           </svg>
         </template>
       </div>
@@ -319,5 +327,20 @@ const filteredStars = computed(() => {
 }
 .animate-crystal-spin {
   animation: crystalSpinDrift 5s linear infinite;
+}
+
+/* Twinkling/flashing glints on one side of snow crystals */
+@keyframes crystalGlint {
+  0%, 100% {
+    opacity: 0.15;
+    filter: drop-shadow(0 0 1px #FFFFFF);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px #FFFFFF) drop-shadow(0 0 8px rgba(255, 255, 255, 1));
+  }
+}
+.crystal-glint {
+  animation: crystalGlint infinite ease-in-out;
 }
 </style>

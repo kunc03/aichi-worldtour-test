@@ -77,7 +77,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
           driftRotate = 0
           duration = 7.0 + ((id * 0.59) % 5.0)
           shapeIndex = id % 4
-        } else if (effectType === 'winter_stardust') {
+        } else if (effectType === 'winter_stardust' && group !== 'tiny') {
           if (type === 'dust') {
             const animDustOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse']
             animationClass = animDustOpts[Math.floor(Math.random() * animDustOpts.length)]
@@ -261,7 +261,6 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
     }
 
     const baseOffset = (localOffsetRatio - 0.5) * 2 * halfWidth
-
     const isOutside = Math.random() > maxInsideProb
     const offset = isOutside ? 2 + Math.random() * 26 : -Math.random() * 3
 
