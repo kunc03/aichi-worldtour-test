@@ -112,7 +112,7 @@
         <div v-if="characterImageUrl" class="relative w-[85%] h-[85%] z-[15] pointer-events-none flex items-center justify-center transition-all duration-300" :class="isHovered ? 'scale-[1.03] drop-shadow-[0_0_15px_rgba(255,215,0,0.45)]' : ''">
           <!-- Masked Wrapper to prevent sub-pixel alignment issues at the edges -->
           <div class="relative w-full h-full" :style="{ maskImage: `url(${maskImageUrl})`, webkitMaskImage: `url(${maskImageUrl})`, maskSize: 'contain', webkitMaskSize: 'contain', maskRepeat: 'no-repeat', webkitMaskRepeat: 'no-repeat', maskPosition: 'center', webkitMaskPosition: 'center' }">
-            <img :src="characterImageUrl" crossorigin="anonymous" alt="character" class="w-full h-full object-contain" />
+            <img :src="characterImageUrl" alt="character" class="w-full h-full object-contain" />
 
             <!-- Hover Sprinkles / Glitter Dust (only active when hovered - rendered behind overlays to catch rainbow lights) -->
             <template v-if="isHovered">
@@ -635,6 +635,51 @@ const tiltY = ref(0)
 const isHovered = ref(false)
 const mouseX = ref(50)
 const mouseY = ref(50)
+const scale = ref(1)
+
+// Target variables for smooth interpolation (lerping)
+let targetTiltX = 0
+let targetTiltY = 0
+let targetMouseX = 50
+let targetMouseY = 50
+let targetScale = 1
+let isLoopActive = false
+let animationFrameId = null
+
+const startLoop = () => {
+  if (isLoopActive) return
+  isLoopActive = true
+  requestAnimationFrame(tick)
+}
+
+const tick = () => {
+  // Use a factor of 0.08 for smooth physical damping
+  const factor = 0.08
+  
+  mouseX.value += (targetMouseX - mouseX.value) * factor
+  mouseY.value += (targetMouseY - mouseY.value) * factor
+  tiltX.value += (targetTiltX - tiltX.value) * factor
+  tiltY.value += (targetTiltY - tiltY.value) * factor
+  scale.value += (targetScale - scale.value) * factor
+  
+  const diffMouseX = Math.abs(targetMouseX - mouseX.value)
+  const diffMouseY = Math.abs(targetMouseY - mouseY.value)
+  const diffTiltX = Math.abs(targetTiltX - tiltX.value)
+  const diffTiltY = Math.abs(targetTiltY - tiltY.value)
+  const diffScale = Math.abs(targetScale - scale.value)
+  
+  if (diffMouseX < 0.01 && diffMouseY < 0.01 && diffTiltX < 0.01 && diffTiltY < 0.01 && diffScale < 0.001) {
+    mouseX.value = targetMouseX
+    mouseY.value = targetMouseY
+    tiltX.value = targetTiltX
+    tiltY.value = targetTiltY
+    scale.value = targetScale
+    isLoopActive = false
+    animationFrameId = null
+  } else {
+    animationFrameId = requestAnimationFrame(tick)
+  }
+}
 
 const handleMouseMove = (e) => {
   const el = e.currentTarget
@@ -642,25 +687,33 @@ const handleMouseMove = (e) => {
   const x = e.clientX - rect.left
   const y = e.clientY - rect.top
   
-  mouseX.value = (x / rect.width) * 100
-  mouseY.value = (y / rect.height) * 100
+  targetMouseX = (x / rect.width) * 100
+  targetMouseY = (y / rect.height) * 100
   
   const maxTilt = 15
   const centerX = rect.width / 2
   const centerY = rect.height / 2
   
-  tiltY.value = ((x - centerX) / centerX) * maxTilt
-  tiltX.value = -((y - centerY) / centerY) * maxTilt
+  targetTiltY = ((x - centerX) / centerX) * maxTilt
+  targetTiltX = -((y - centerY) / centerY) * maxTilt
+  
+  startLoop()
 }
 
 const handleMouseEnter = () => {
   isHovered.value = true
+  targetScale = 1.05
+  startLoop()
 }
 
 const handleMouseLeave = () => {
   isHovered.value = false
-  tiltX.value = 0
-  tiltY.value = 0
+  targetMouseX = 50
+  targetMouseY = 50
+  targetTiltX = 0
+  targetTiltY = 0
+  targetScale = 1
+  startLoop()
 }
 
 const handleTouchMove = (e) => {
@@ -674,26 +727,40 @@ const handleTouchMove = (e) => {
   const constrainedX = Math.max(0, Math.min(x, rect.width))
   const constrainedY = Math.max(0, Math.min(y, rect.height))
   
-  mouseX.value = (constrainedX / rect.width) * 100
-  mouseY.value = (constrainedY / rect.height) * 100
+  targetMouseX = (constrainedX / rect.width) * 100
+  targetMouseY = (constrainedY / rect.height) * 100
   
   const maxTilt = 15
   const centerX = rect.width / 2
   const centerY = rect.height / 2
   
-  tiltY.value = ((constrainedX - centerX) / centerX) * maxTilt
-  tiltX.value = -((constrainedY - centerY) / centerY) * maxTilt
+  targetTiltY = ((constrainedX - centerX) / centerX) * maxTilt
+  targetTiltX = -((constrainedY - centerY) / centerY) * maxTilt
+  
+  startLoop()
 }
 
 const handleTouchStart = () => {
   isHovered.value = true
+  targetScale = 1.05
+  startLoop()
 }
 
 const handleTouchEnd = () => {
   isHovered.value = false
-  tiltX.value = 0
-  tiltY.value = 0
+  targetMouseX = 50
+  targetMouseY = 50
+  targetTiltX = 0
+  targetTiltY = 0
+  targetScale = 1
+  startLoop()
 }
+
+onBeforeUnmount(() => {
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId)
+  }
+})
 
 const maskImageUrl = computed(() => {
   if (!characterImageUrl.value) return ''
@@ -778,16 +845,9 @@ const getDynamicGlitterStyle = (index) => {
 }
 
 const circleStyle = computed(() => {
-  if (!isHovered.value) {
-    return {
-      transform: 'translateY(-50%) perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)',
-      transition: 'transform 0.5s ease',
-      transformStyle: 'preserve-3d'
-    }
-  }
   return {
-    transform: `translateY(-50%) perspective(1000px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg) scale(1.05)`,
-    transition: 'transform 0.1s ease-out',
+    transform: `translateY(-50%) perspective(1000px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg) scale(${scale.value})`,
+    transition: 'none',
     transformStyle: 'preserve-3d'
   }
 })
@@ -797,7 +857,7 @@ const holoStyle = computed(() => {
   const rx = mouseX.value
   const ry = mouseY.value
   return {
-    backgroundImage: `url('/images/sparkling.png'), linear-gradient(115deg, transparent 0%, rgba(255, 100, 100, 0.25) ${rx - 25}%, rgba(100, 255, 100, 0.25) ${rx}%, rgba(100, 100, 255, 0.25) ${rx + 25}%, transparent 100%)`,
+    backgroundImage: `url('/images/sparkling.png'), linear-gradient(115deg, transparent ${rx - 50}%, rgba(255, 100, 100, 0.25) ${rx - 25}%, rgba(100, 255, 100, 0.25) ${rx}%, rgba(100, 100, 255, 0.25) ${rx + 25}%, transparent ${rx + 50}%)`,
     backgroundSize: 'cover, 200% 200%',
     backgroundPosition: `center, ${rx}% ${ry}%`,
     mixBlendMode: 'color-dodge',
@@ -809,7 +869,7 @@ const shineStyle = computed(() => {
   if (!isHovered.value) return {}
   const rx = mouseX.value
   return {
-    background: `linear-gradient(105deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.35) ${rx}%, rgba(255,255,255,0) 75%)`,
+    background: `linear-gradient(105deg, rgba(255,255,255,0) ${rx - 50}%, rgba(255,255,255,0.35) ${rx}%, rgba(255,255,255,0) ${rx + 50}%)`,
     opacity: 0.8
   }
 })
