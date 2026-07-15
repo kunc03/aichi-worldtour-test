@@ -666,7 +666,7 @@ const fetchRegister = async (payload) => {
         }
         localStorage.removeItem('REGISTER_SUBMITTED')
       } else {
-        navigateTo('/register/complete')
+        navigateTo('/register/complete', { replace: true })
       }
       isLoading.value = false
     }
