@@ -21,7 +21,7 @@
     }"
   >
     <div
-      class="relative w-full px-3 mb-20 overflow-y-auto border border-b-0 border-gray-200"
+      class="relative w-full px-3 mb-20 overflow-y-auto overflow-x-hidden border border-b-0 border-gray-200"
     >
       <div class="w-full flex flex-col items-center justify-center text-[15px]">
         <h1

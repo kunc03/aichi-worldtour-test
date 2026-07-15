@@ -1,6 +1,6 @@
 <template>
   <main
-    class="relative flex flex-col w-full h-full max-w-md mx-auto overflow-auto bg-white"
+    class="relative flex flex-col w-full h-full max-w-md mx-auto overflow-y-auto overflow-x-hidden bg-white"
   >
     <slot />
   </main>

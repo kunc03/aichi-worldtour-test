@@ -49,7 +49,7 @@
     </HeaderBar>
 
     <section
-      class="min-h-dvh max-h-[calc(100dvh-30px)] overflow-y-auto pb-6"
+      class="min-h-dvh max-h-[calc(100dvh-30px)] overflow-y-auto overflow-x-hidden pb-6"
       v-if="shareDetailData == null"
     >
       <div
@@ -70,7 +70,7 @@
         </div>
       </div>
     </section>
-    <section class="h-[calc(100dvh-35px)] overflow-y-auto py-6" v-else>
+    <section class="h-[calc(100dvh-35px)] overflow-y-auto overflow-x-hidden py-6" v-else>
       <div
         class="flex flex-col bg-center text-black mt-[105px] px-8 gap-3 mb-10"
       >

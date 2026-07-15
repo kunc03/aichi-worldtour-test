@@ -14,7 +14,7 @@
 
     <slot name="header"></slot>
 
-    <section class="min-h-dvh max-h-[calc(100dvh-30px)] overflow-y-auto pb-28">
+    <section class="min-h-dvh max-h-[calc(100dvh-30px)] overflow-y-auto overflow-x-hidden pb-28">
       <slot />
     </section>
     <BottomBar />

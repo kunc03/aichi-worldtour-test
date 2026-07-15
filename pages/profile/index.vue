@@ -26,11 +26,11 @@
       }"
     >
       <h1
-        class="text-center flex flex-col text-1416 text-exd-gray-scorpion pb-4 w-full max-w-[360px] mx-auto"
+        class="text-center flex flex-col text-exd-1424 text-exd-gray-scorpion w-full max-w-[360px] mx-auto whitespace-pre-line"
       >
         {{
           settings?.register_login?.change_membership_information_page_1
-            ?.page_description
+            ?.page_description?.replace(/\\\\n|\\n/g, '\n')
         }}
       </h1>
       <div class="flex flex-col px-3 grow">
