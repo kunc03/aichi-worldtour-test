@@ -862,9 +862,9 @@ const fetchPostUserData = async (payload) => {
 
       const profileComplete = settings.value?.register_login?.change_membership_information_page_2
       if (!isCompletePageEmpty(profileComplete)) {
-        navigateTo('/profile/complete')
+        navigateTo('/profile/complete', { replace: true })
       } else {
-        navigateTo('/dashboard')
+        navigateTo('/dashboard', { replace: true })
       }
     }
   } catch (error) {
