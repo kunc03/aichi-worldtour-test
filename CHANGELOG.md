@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-07-15
+
+### Added
+- Added dual-layer glowing sparkle and snow particles effects for character rewards (#13).
+- Added support for custom header backgrounds and logos (including dynamic logo width options) on the spin page (#11).
+- Added `prize-by-level/[id].vue` as a separate detail page to allow dedicated routing for prizes by level (#10).
+- Added localized translations for prize not-found alerts and back buttons in all 6 locales (#10).
+- Added `basePath` property to `PagesPrizeCard` component to allow routing customization (#10).
+
+### Changed
+- Configured complete pages to hide the back button and use replace navigation to improve user flow UX (#12).
+- Synced the particle generator configuration and count settings directly with the spin page (#13).
+
+### Fixed
+- Fixed aspect ratio and scaling of the tap splash screen background image on zoom interactions (#12).
+- Fixed notification UX flickering issues on the spin page and applied the same fix to the character page (#11).
+- Fixed error handling by displaying a warning dialog instead of an empty screen when the prize API returns false status or null data (#10).
+
+### Refactored
+- Extracted sparkles templates and animations to a standalone `CardSparkles` component (#13).
+- Extracted star generation logic (`generateStars`) to a utility file `utils/particleGenerator.ts` (#13).
+
 ## [1.1.0] - 2026-07-14
 
 ### Added
