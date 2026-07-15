@@ -3,10 +3,10 @@
     class="fixed bottom-0 left-0 right-0 z-50 w-full h-16 max-w-md mx-auto"
     :style="{ 'background': settings.global?.global_header_footer_color }"
   >
-    <div class="inline-flex w-full gap-3">
+    <div class="relative flex items-center w-full h-full">
       <div
         v-if="settings?.flow?.screens?.show_point_in_footer"
-        class="absolute -top-[40px] flex flex-col justify-center items-center"
+        class="absolute -top-[40px] left-0 flex flex-col justify-center items-center w-[104px] h-[104px]"
       >
         <IconsBackgroundPointRounded
           :style="{
@@ -16,7 +16,7 @@
           }"
         />
         <div
-          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-3 flex flex-col items-center justify-center select-none text-white"
+          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-1 flex flex-col items-center justify-center select-none text-white"
           :style="{
             color:
               settings.user_dashboard?.footers?.point_background_color?.color,
@@ -66,9 +66,9 @@
       </div>
 
       <div
-        class="inline-flex flex-row justify-around w-full pt-4 sm:pt-2"
+        class="flex flex-row justify-around flex-1 min-w-0 h-full"
         :class="{
-          'ml-[100px]': settings?.flow?.screens?.show_point_in_footer,
+          'ml-[104px]': settings?.flow?.screens?.show_point_in_footer,
         }"
       >
         <BottomBarMenuIcon
@@ -106,6 +106,14 @@ const expText = computed(() => {
   return store.exp != null ? `EXP ${store.exp}` : 'EXP 0'
 })
 
+const defaultFontSize = computed(() => {
+  const points = String(store.footer_point || '')
+  const length = points.length
+  if (length >= 5) return 24
+  if (length === 4) return 26
+  return 28
+})
+
 const fontSize = ref(28)
 const suffixFontSize = computed(() => Math.max(8, Math.floor(fontSize.value * 0.5)))
 const pointEl = ref(null)
@@ -118,14 +126,20 @@ const adjustFontSize = () => {
   const currentFontSize = fontSize.value
   if (currentWidth === 0) return
   
-  const maxWidth = 80 // Maximum safe width in pixels
+  const baseSize = defaultFontSize.value
+  const maxWidth = baseSize === 24 ? 76 : (baseSize === 26 ? 78 : 80)
+  
   let idealFontSize = Math.floor((maxWidth * currentFontSize) / currentWidth)
-  idealFontSize = Math.max(12, Math.min(28, idealFontSize))
+  idealFontSize = Math.max(12, Math.min(baseSize, idealFontSize))
   
   if (idealFontSize !== fontSize.value) {
     fontSize.value = idealFontSize
   }
 }
+
+watch(() => defaultFontSize.value, (newVal) => {
+  fontSize.value = newVal
+}, { immediate: true })
 
 watch([() => store.footer_point, () => settings.value], () => {
   adjustFontSize()

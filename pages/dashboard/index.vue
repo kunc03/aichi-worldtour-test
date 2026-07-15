@@ -31,11 +31,11 @@
       <div
         v-for="(card, index) in dashboardCards"
         :key="card.key"
-        class="flex items-center justify-center p-6 bg-white cursor-pointer rounded-xl h-exd-130"
+        class="flex items-center justify-center bg-white cursor-pointer rounded-xl h-exd-130"
         :class="[
           (dashboardCards.length <= 2 || (dashboardCards.length % 2 !== 0 && index === dashboardCards.length - 1))
-            ? 'col-span-2 flex-row gap-4'
-            : 'flex-col gap-2',
+            ? 'col-span-2 flex-row gap-4 p-6'
+            : 'flex-col gap-2 px-2 py-4 sm:p-6',
           card.background?.value ? `bg-${card.background.value}` : ''
         ]"
         :style="{
@@ -49,12 +49,22 @@
         <img
           :src="card.icon"
           alt="icon-gift"
-          width="60"
-          height="60"
           preload
-          class="text-center cursor-pointer"
+          class="text-center cursor-pointer object-contain"
+          :class="[
+            (dashboardCards.length <= 2 || (dashboardCards.length % 2 !== 0 && index === dashboardCards.length - 1))
+              ? 'w-[60px] h-[60px]'
+              : 'sm:w-[60px] sm:h-[60px] w-[45px] h-[45px]'
+          ]"
         />
-        <p class="font-bold text-center text-exd-gray-scorpion text-exd-1424">
+        <p
+          class="font-bold text-center text-exd-gray-scorpion"
+          :class="[
+            (dashboardCards.length <= 2 || (dashboardCards.length % 2 !== 0 && index === dashboardCards.length - 1))
+              ? 'text-exd-1424'
+              : 'sm:text-exd-1424 text-exd-1218 leading-tight w-full break-all'
+          ]"
+        >
           {{ card.title }}
         </p>
       </div>
@@ -172,6 +182,7 @@ import arrow from '~/assets/images/arrow.svg'
 import { useRouter } from 'vue-router'
 import { store } from '~/stores/dashboard.js'
 import close from '~/assets/images/close.svg'
+import expPrize from '~/assets/icons/exp-prize.png'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -252,14 +263,21 @@ const dashboardCards = computed(() => {
       icon: settings.value?.user_dashboard?.prize_collections?.icon,
       background: settings.value?.user_dashboard?.prize_collections?.background,
       action: handleGoToPrize,
-    }),
+    })
+  }
+
+  // Check if history_exp is in the footer menus configuration
+  const historyExpMenu = settings.value?.user_dashboard?.footers?.menus?.find(
+    (item) => item.internal_page === 'history_exp'
+  )
+  if (historyExpMenu) {
     cards.push({
-        key: 'history',
-        title: t('expRewards'),
-        icon: settings.value?.user_dashboard?.prize_collections?.icon,
-        background: settings.value?.user_dashboard?.prize_collections?.background,
-        action: handleGoToLevelPrize,
-      })
+      key: 'history',
+      title: historyExpMenu.footer_title_name?.value || t('expRewards'),
+      icon: expPrize,
+      background: settings.value?.user_dashboard?.prize_collections?.background,
+      action: handleGoToLevelPrize,
+    })
   }
 
   // Gacha Collection Card
