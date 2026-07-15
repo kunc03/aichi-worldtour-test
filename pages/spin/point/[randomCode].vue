@@ -62,12 +62,17 @@
       fetchpriority="high"
     />
     <div class="absolute inset-0 z-20 flex justify-center">
-      <div v-if="worldTour" class="relative top-1/2 -translate-y-[50%] bg-[url('~/assets/images/circle.png')] bg-no-repeat bg-center bg-contain w-[75vw] h-[75vw] max-w-[350px] max-h-[350px] flex items-center justify-center">
+      <div
+        v-if="worldTour"
+        class="relative top-1/2 bg-[url('~/assets/images/circle.png')] bg-no-repeat bg-center bg-contain w-[75vw] h-[75vw] max-w-[350px] max-h-[350px] flex items-center justify-center"
+        :class="showPointTitle ? '-translate-y-[50%]' : '-translate-y-[42%]'"
+      >
         <img v-if="pointImageUrl" :src="pointImageUrl" alt="character" class="w-[70%] h-[70%] object-contain" />
       </div>
       <CircleSpinPoint
         v-if="!worldTour"
-        class="relative top-1/2 -translate-y-[60%]"
+        class="relative top-1/2"
+        :class="showPointTitle ? '-translate-y-[60%]' : '-translate-y-[52%]'"
         :imageSrc="pointImageUrl"
         :categorySrc="categoryImageUrl"
         width="100%"
@@ -170,6 +175,10 @@ const isInstagram = ref(false)
 const hasNotif = computed(() => {
   return !!(gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon ||
     gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_text)
+})
+
+const showPointTitle = computed(() => {
+  return !!(settings.value?.flow?.screens?.spin_gacha_1_screen?.show_point_title && pointName.value)
 })
 
 const { t } = useI18n()

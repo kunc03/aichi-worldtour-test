@@ -30,7 +30,8 @@
     />
     <div class="absolute inset-0 z-20 flex justify-center">
       <CircleSpinPoint
-        class="relative top-1/2 -translate-y-[60%]"
+        class="relative top-1/2"
+        :class="showPointTitle ? '-translate-y-[60%]' : '-translate-y-[52%]'"
         :imageSrc="pointImageUrl"
         :categorySrc="categoryImageUrl"
         width="100%"
@@ -134,6 +135,10 @@ const gacha = computed(() => gachaSettings.value)
 const isInstagram = ref(false)
 
 const spinSlug = computed(() => (route.params.randomCode || route.params.slug))
+
+const showPointTitle = computed(() => {
+  return !!(settings.value?.flow?.screens?.spin_gacha_1_screen?.show_point_title && pointName.value)
+})
 
 const { t } = useI18n()
 
