@@ -29,6 +29,7 @@
     <SparkleStart v-if="!worldTour" className="top-3 z-30" />
 
     <div
+      v-if="hasNotif"
       :class="{ notif: true, hide: isHiding }"
       class="flex items-center justify-center"
     >
@@ -596,6 +597,11 @@ const modalLogin = ref(false)
 const isNotAllowed = ref(false)
 const isVisible = ref(false)
 const isHiding = ref(false)
+
+const hasNotif = computed(() => {
+  return !!(gacha.value?.spin_gacha_2_screen?.after_gacha_2_screen?.popup_icon ||
+    gacha.value?.spin_gacha_2_screen?.after_gacha_2_screen?.popup_text)
+})
 
 // Refs resolved in onMounted: useState → sessionStorage → local default
 const showRewardAnimation = ref(0)
@@ -1299,14 +1305,6 @@ const handleBtnIntroduce = () => {
   opIntro.value = !opIntro.value
 }
 
-watchEffect(() => {
-  if (
-    !gacha.value?.spin_gacha_2_screen?.after_gacha_2_screen?.popup_icon &&
-    !gacha.value?.spin_gacha_2_screen?.after_gacha_2_screen?.popup_text
-  ) {
-    isHiding.value = true
-  }
-})
 
 const handleKeydown = (event) => {
   if (event.key === 'Enter') {

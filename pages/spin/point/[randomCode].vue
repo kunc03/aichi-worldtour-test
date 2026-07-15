@@ -13,6 +13,7 @@
     <SparkleStart v-if="!worldTour" className="top-3 z-30" />
 
     <div
+      v-if="hasNotif"
       :class="{ notif: true, hide: isHiding }"
       class="flex items-center justify-center"
     >
@@ -152,7 +153,7 @@ const hasModal = ref(false)
 const handleShowDialog = () => (hasModal.value = true)
 const handleCloseDialog = () => (hasModal.value = false)
 
-const isHiding = ref(true)
+const isHiding = ref(false)
 const modalLogin = ref(false)
 const showPointOnly = ref(false)
 
@@ -165,6 +166,11 @@ const gachaSettings = computed(() =>
 )
 const gacha = computed(() => gachaSettings.value)
 const isInstagram = ref(false)
+
+const hasNotif = computed(() => {
+  return !!(gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon ||
+    gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_text)
+})
 
 const { t } = useI18n()
 
@@ -206,14 +212,6 @@ const handleKeydown = (event) => {
   }
 }
 
-watchEffect(() => {
-  if (
-    !gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_icon &&
-    !gacha.value?.spin_gacha_1_screen?.after_gacha_1_screen?.popup_text
-  ) {
-    isHiding.value = true
-  }
-})
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)

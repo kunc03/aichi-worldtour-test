@@ -1,7 +1,7 @@
 <template>
   <header
     class="pt-[39px] pb-3 flex justify-between items-center top-0 left-0 right-0 z-40 fixed w-full max-w-md mx-auto "
-    :style="{ 'box-shadow': '0px 3px 3px 0px rgba(0, 0, 0, 0.1608)', 'background': settings.global?.global_header_footer_color }"
+    :style="{ 'box-shadow': '0px 3px 3px 0px rgba(0, 0, 0, 0.1608)', 'background': customBgColor || settings.global?.global_header_footer_color }"
     @touchmove="(e) => e.preventDefault()"
   >
     <div class="pl-5" v-if="hasBack">
@@ -22,10 +22,10 @@
       v-else
     >
       <img
-        :src="settings.global.logo"
+        :src="customLogo || settings.global.logo"
         alt="intl"
         preload
-        class="absolute w-auto h-1/2 transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
+        class="absolute w-auto h-[75%] max-w-[60%] transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
       />
     </div>
     <div class="pr-5 shrink-0">
@@ -54,6 +54,14 @@ defineProps({
   withLogo: {
     type: Boolean,
     default: false,
+  },
+  customBgColor: {
+    type: String,
+    default: '',
+  },
+  customLogo: {
+    type: String,
+    default: '',
   },
 })
 

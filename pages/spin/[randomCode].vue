@@ -13,7 +13,11 @@
     "
     class="flex flex-col grow"
   >
-    <HeaderBar withLogo />
+    <HeaderBar
+      withLogo
+      :customBgColor="gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.header_footer_background_color"
+      :customLogo="gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.logo"
+    />
 
     <div
       class="relative flex flex-col !bg-no-repeat !bg-cover !bg-center grow"
