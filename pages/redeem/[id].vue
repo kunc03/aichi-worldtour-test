@@ -491,7 +491,7 @@
 
           <SolidButton
             :on-click="() => navigateTo('/dashboard')"
-            :label="$t('backToDashboard')"
+            :label="$t('myPage')"
             :bgColor="
               redeemData?.button_and_text_color?.background
             "
