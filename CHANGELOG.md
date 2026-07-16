@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Adjusted the splash screen layout to display the background image at full width and enabled vertical scrolling to view the Tap Screen area underneath.
 
+### Fixed
+- Reverted gacha pre-fetching flow and fixed `spin_type` 2 cache clearing.
+- Removed `crossorigin` attribute and implemented smooth tilt interpolation on the character spin page.
+
+### Style
+- Aligned First and Last Name input fields side-by-side, formatted subtitle text, and fixed inline flow of required badges on the checkout page.
+
 ## [1.3.0] - 2026-07-15
 
 ### Added
