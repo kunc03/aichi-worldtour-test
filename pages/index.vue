@@ -1,36 +1,44 @@
 <template>
   <div
-    @touchmove.prevent
-    class="relative flex flex-col justify-between overflow-hidden cursor-pointer grow min-h-svh"
+    class="relative flex flex-col overflow-y-auto cursor-pointer grow min-h-svh"
     @click="handleShowModal"
   >
     <!-- container scrollable -->
-    <div v-if="tapSplashScreen && isBackgroundReady" class="flex flex-col grow !bg-cover !bg-no-repeat !bg-center" :style="{
-      background:
-        tapSplashScreen?.background.type === 'image'
-          ? `url(${bgTapScreen})`
-          : tapSplashScreen?.background.value
-    }"></div>
+    <div v-if="tapSplashScreen && isBackgroundReady" class="w-full flex-shrink-0">
+      <img
+        v-if="tapSplashScreen?.background.type === 'image'"
+        :src="tapSplashScreen?.background.value"
+        class="w-full h-auto block select-none pointer-events-none"
+        alt="Background"
+      />
+      <div
+        v-else
+        class="w-full h-svh"
+        :style="{
+          backgroundColor: tapSplashScreen?.background.value
+        }"
+      ></div>
+    </div>
 
     <!-- Tap screen -->
-    <div 
-      v-if="tapSplashScreen && isBackgroundReady" 
-      class="flex flex-col items-center justify-end !bg-cover !bg-no-repeat !bg-center"
+    <div
+      v-if="tapSplashScreen && isBackgroundReady"
+      class="flex flex-col items-center justify-end flex-shrink-0 !bg-cover !bg-no-repeat !bg-center"
       :style="{
         background:
-        tapSplashScreen?.bottom_background.type === 'image'
-          ? `url(${tapSplashScreen?.bottom_background.value})`
-          : tapSplashScreen?.bottom_background.value
+          tapSplashScreen?.bottom_background.type === 'image'
+            ? `url(${tapSplashScreen?.bottom_background.value})`
+            : tapSplashScreen?.bottom_background.value
       }"
     >
       <div
         class="w-full h-[150px] flex flex-col justify-center items-center pb-[5%] gap-3"
       >
-      <div v-if="tapSplashScreen?.tap_screen?.show_tap_screen == 1" class="w-[243px] h-[60.2px]">
-        <TapScreen :color="tapSplashScreen?.tap_screen?.tap_screen_color" />
-      </div>
-      <p
-        v-if="tapSplashScreen?.call_to_action?.call_to_action_text || tapSplashScreen?.call_to_action?.show_call_to_action == 1"
+        <div v-if="tapSplashScreen?.tap_screen?.show_tap_screen == 1" class="w-[243px] h-[60.2px]">
+          <TapScreen :color="tapSplashScreen?.tap_screen?.tap_screen_color" />
+        </div>
+        <p
+          v-if="tapSplashScreen?.call_to_action?.call_to_action_text || tapSplashScreen?.call_to_action?.show_call_to_action == 1"
           class="font-semibold text-center text-white sm:text-exd-1320 text-exd-1218"
         >
           {{ tapSplashScreen?.call_to_action?.call_to_action_text }}
@@ -72,7 +80,6 @@
 <script setup>
 import { nextTick } from 'vue'
 import WarningPopUp from '~/components/WarningPopUp.vue'
-import bgTapScreen from '~/assets/images/bg-tap-screen.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -137,7 +144,7 @@ watch(
     if (newBackground.type === 'color') {
       isBackgroundReady.value = true;
     } else if (newBackground.type === 'image') {
-      await preloadImage(bgTapScreen);
+      await preloadImage(settings?.value?.gacha?.user_tap_splash_screen.background?.value);
       isBackgroundReady.value = true;
     }
   },
