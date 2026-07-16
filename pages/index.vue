@@ -4,7 +4,7 @@
     @click="handleShowModal"
   >
     <!-- container scrollable -->
-    <div v-if="tapSplashScreen && isBackgroundReady" class="w-full flex-shrink-0">
+    <div v-if="tapSplashScreen && isBackgroundReady" class="w-full flex-shrink-0 pb-[150px]">
       <img
         v-if="tapSplashScreen?.background.type === 'image'"
         :src="tapSplashScreen?.background.value"
@@ -23,7 +23,7 @@
     <!-- Tap screen -->
     <div
       v-if="tapSplashScreen && isBackgroundReady"
-      class="flex flex-col items-center justify-end flex-shrink-0 !bg-cover !bg-no-repeat !bg-center"
+      class="fixed bottom-0 left-0 right-0 z-10 max-w-md mx-auto flex flex-col items-center justify-end flex-shrink-0 !bg-cover !bg-no-repeat !bg-center"
       :style="{
         background:
           tapSplashScreen?.bottom_background.type === 'image'
