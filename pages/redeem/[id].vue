@@ -1,9 +1,11 @@
 <template>
+  <div>
   <HeaderBar hasBack>
     <div v-if="isFetching" class="flex justify-center">
       <Skeleton class="!w-32 !h-6 bg-gray-200" />
     </div>
     <p
+      v-else
       style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
       class="text-exd-gray-scorpion font-bold text-exd-1824.52"
     >
@@ -24,28 +26,73 @@
       class="relative w-full px-3 mb-20 overflow-y-auto overflow-x-hidden border border-b-0 border-gray-200"
     >
       <div class="w-full flex flex-col items-center justify-center text-[15px]">
+        <div v-if="isFetching" class="w-full flex flex-col items-center justify-center pt-32 pb-10 gap-2">
+          <Skeleton class="!w-64 !h-6 bg-gray-200" />
+          <Skeleton class="!w-48 !h-4 bg-gray-200 mt-2" />
+        </div>
         <h1
+          v-else
           class="flex justify-center w-full pt-32 pb-10 font-bold text-exd-gray-scorpion text-center whitespace-pre-line leading-relaxed"
         >
           {{ (settings?.prize?.step_2?.[type]?.data?.sub_title || settings?.prize?.step_2?.[type]?.data?.page_sub_title)?.replace(/\\\\n|\\n/g, '\n') }}
         </h1>
-        
-        <div v-if="!type" class="flex justify-center">
-          <Skeleton class="!w-44 !h-6 bg-gray-200" />
+      </div>
+
+      <!-- Skeleton Form Fields -->
+      <div v-if="isFetching" class="flex flex-wrap px-3 grow w-full">
+        <!-- Row 1: Two side-by-side fields -->
+        <div class="w-1/2 p-0">
+          <div class="flex flex-col gap-2 py-5 pl-5 pr-2 border-b border-b-exd-light-grey">
+            <Skeleton class="!w-16 !h-4 bg-gray-200" />
+            <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
+          </div>
+        </div>
+        <div class="w-1/2 p-0">
+          <div class="flex flex-col gap-2 py-5 pl-2 pr-5 border-b border-b-exd-light-grey">
+            <Skeleton class="!w-16 !h-4 bg-gray-200" />
+            <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
+          </div>
+        </div>
+
+        <!-- Row 2: Full-width field -->
+        <div class="w-full p-0">
+          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+            <Skeleton class="!w-24 !h-4 bg-gray-200" />
+            <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
+          </div>
+        </div>
+
+        <!-- Row 3: Full-width field -->
+        <div class="w-full p-0">
+          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+            <Skeleton class="!w-20 !h-4 bg-gray-200" />
+            <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
+          </div>
+        </div>
+
+        <!-- Row 4: Full-width field -->
+        <div class="w-full p-0">
+          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+            <Skeleton class="!w-32 !h-4 bg-gray-200" />
+            <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
+          </div>
         </div>
       </div>
-      <div class="flex flex-wrap px-3 grow">
+
+      <!-- Real Form Fields -->
+      <div v-else class="flex flex-wrap px-3 grow">
         <div
           v-for="(item, index) in visibleRedeemFields"
           :key="index"
           :class="[
-            index < 2 ? 'w-1/2 p-0' : 'w-full p-0'
+            index < 2 ? 'w-1/2 p-0 border-b border-b-exd-light-grey' : 'w-full p-0'
           ]"
         >
           <div
             v-if="item.show"
             :class="[
-              'gap-4 py-5 border-b border-b-exd-light-grey',
+              'gap-4 py-5',
+              index >= 2 ? 'border-b border-b-exd-light-grey' : '',
               index === 0 ? 'pl-5 pr-2' : index === 1 ? 'pl-2 pr-5' : 'px-5'
             ]"
           >
@@ -133,7 +180,7 @@
               :label="item.label"
               :placeholder="item.placeholder"
               :required="item.required"
-              v-model:model="form[item.name]"
+              :model="form[item.name]"
               :error="
                 handleError(
                   item.name,
@@ -165,7 +212,7 @@
 
             <InputTextArea
               v-show="item?.type === 'textarea'"
-              v-model:model="form[item.name]"
+              :model="form[item.name]"
               :label="item.label"
               :placeholder="item.placeholder"
               :required="item.required"
@@ -273,7 +320,7 @@
               :label="item.label"
               :placeholder="item.placeholder"
               :required="item.required"
-              v-model:model="form[item.name]"
+              :model="form[item.name]"
               @validate="validateInput(item.name, $event)"
               :options="optionsMap(item.options)"
               :error="
@@ -389,7 +436,7 @@
       </div>
     </div>
     <div class="mt-2" />
-    <div class="fixed bottom-0 z-50 w-full max-w-md mx-auto mb-2">
+    <div v-if="!isFetching && type" class="fixed bottom-0 z-50 w-full max-w-md mx-auto mb-2">
       <SolidButton
         :label="isLoading ? 'Loading...' : settings?.prize?.step_2?.[type]?.data?.button_text"
         :has-loading="isLoading"
@@ -407,7 +454,8 @@
   </div>
 
   <Dialog
-    v-model:visible="insufficientDialogVisible"
+    :visible="insufficientDialogVisible"
+    @update:visible="(v) => (insufficientDialogVisible = v)"
     modal
     class="!max-w-sm border border-exd-gray-44 rounded-xl"
     :style="{
@@ -427,7 +475,7 @@
       <div
         class="flex flex-col items-center justify-center w-full h-full gap-4 p-5"
       >
-        <div class="flex flex-col items-center justify-center w-full gap-8">
+        <div class="flex flex-col items-center justify-center w-full gap-6">
           <IconsWarning
             class="w-10 h-10"
             :style="{ color: settings?.global?.icon_color?.background }"
@@ -438,13 +486,12 @@
               color: settings?.global?.modal?.text_color,
             }"
           >
-            {{ $t('cannotClaim') }}
+            {{ apiErrorMessage || $t('cannotClaim') }}
           </p>
 
           <SolidButton
-            :on-click="() => navigateTo('/prize')"
-            :has-loading="isLoading"
-            :label="$t('returnToPrizeList')"
+            :on-click="() => navigateTo('/dashboard')"
+            :label="$t('backToDashboard')"
             :bgColor="
               redeemData?.button_and_text_color?.background
             "
@@ -457,6 +504,7 @@
       </div>
     </template>
   </Dialog>
+  </div>
 </template>
 
 <script setup>
@@ -486,7 +534,7 @@ const id = route.params.id
 const hasModal = ref(true)
 const errorScroll = ref([])
 const isLoading = ref(true)
-const isFetching = ref(false)
+const isFetching = ref(true)
 const errorMessages = ref([])
 const config = useRuntimeConfig()
 const disableRedeem = ref(false)
@@ -494,6 +542,7 @@ const LOCALE = useCookie('LOCALE')
 const validateOnSubmit = ref(false)
 const isLoadingPostalCode = ref(false)
 const insufficientDialogVisible = ref(false)
+const apiErrorMessage = ref('')
 const settings = useState('settings')
 
 
@@ -501,7 +550,10 @@ const handleToggleModal = () => {
   if (disableRedeem.value) return
   hasModal.value = !hasModal.value
 }
-const handleClose = () => (insufficientDialogVisible.value = false)
+const handleClose = () => {
+  insufficientDialogVisible.value = false
+  apiErrorMessage.value = ''
+}
 
 const handleGoToClaim = () => router.push(`/claim/${route.params.id}`)
 const errorKeyPostCode = ref('')
@@ -690,6 +742,7 @@ const validateForm = () => {
 }
 
 const fetchingPrizeData = async () => {
+  isFetching.value = true
   try {
     const { data } = await useFetchApi('GET', 'prizes/' + id)
     sessionStorage.setItem('type', data.type)
@@ -730,10 +783,16 @@ const validateInput = (field, value) => {
 
 const handleApiError = async (error) => {
   errorScroll.value = []
+  apiErrorMessage.value = ''
 
-  const response = error._data?.message || {}
+  const response = error._data?.message
 
-  if (response) {
+  if (typeof response === 'string') {
+    // Direct string error message from API (e.g. "Sorry, prize is out of stock")
+    apiErrorMessage.value = response
+    await nextTick()
+    insufficientDialogVisible.value = true
+  } else if (response && typeof response === 'object') {
     const message = Object.keys(response).map((item) => {
       return Array.isArray(response[item]) && response[item]?.[0]
         ? response[item][0]
@@ -743,9 +802,13 @@ const handleApiError = async (error) => {
     errorScroll.value = message
     errorMessages.value.push(response)
     if (errorScroll.value.length === 0) {
+      apiErrorMessage.value = ''
       await nextTick()
       insufficientDialogVisible.value = true
     }
+  } else {
+    await nextTick()
+    insufficientDialogVisible.value = true
   }
 }
 

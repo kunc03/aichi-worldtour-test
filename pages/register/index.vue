@@ -22,7 +22,15 @@
         'background-repeat': 'no-repeat',
       }"
     >
-     <div class="flex flex-col px-3 grow">
+      <h1
+        class="text-center flex flex-col text-exd-1424 text-exd-gray-scorpion font-bold w-full max-w-[360px] mx-auto whitespace-pre-line"
+      >
+        {{
+          settings?.register_login?.membership_registration_page
+            ?.page_description?.replace(/\\\\n|\\n/g, '\n')
+        }}
+      </h1>
+      <div class="flex flex-col px-3 grow">
         <div
           v-for="(item, index) in visibleRegisterFields"
           :key="index"

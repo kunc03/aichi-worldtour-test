@@ -65,7 +65,8 @@
     <small
       v-if="error !== ''"
       :id="`${model}-${label}--${prefix}-${suffix}-error`"
-      :class="['p-error font-normal']"
+      :class="['p-error font-normal leading-tight']"
+      style="font-size: 10px;"
     >
       {{ error }}
     </small>
