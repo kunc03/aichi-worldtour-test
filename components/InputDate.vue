@@ -6,14 +6,14 @@
             v-if="label"
             :for="`label-${label}`"
             :class="[
-            'text-exd-gray-scorpion text-exd-1424 flex gap-2 items-center py-0',
+            'text-exd-gray-scorpion text-exd-1424 block py-0',
             bold ? 'font-bold' : '',
             ]"
         >
             {{ label }}
             <span
             v-if="required"
-            class="text-exd-0910 px-1 py-[2px] rounded-sm"
+            class="inline-block text-exd-0910 px-1 py-[2px] rounded-sm ml-2 align-middle"
             :style="{ backgroundColor: bgColor, color: 'var(--primary)' }"
             >
             {{ $t('required') }}

@@ -25,24 +25,29 @@
     >
       <div class="w-full flex flex-col items-center justify-center text-[15px]">
         <h1
-          class="flex justify-center w-full pt-32 pb-10 font-bold text-exd-gray-scorpion"
+          class="flex justify-center w-full pt-32 pb-10 font-bold text-exd-gray-scorpion text-center whitespace-pre-line leading-relaxed"
         >
-          {{ settings?.prize?.step_2?.[type]?.data?.sub_title }}
+          {{ (settings?.prize?.step_2?.[type]?.data?.sub_title || settings?.prize?.step_2?.[type]?.data?.page_sub_title)?.replace(/\\\\n|\\n/g, '\n') }}
         </h1>
         
         <div v-if="!type" class="flex justify-center">
           <Skeleton class="!w-44 !h-6 bg-gray-200" />
         </div>
       </div>
-      <div class="flex flex-col px-3 grow">
+      <div class="flex flex-wrap px-3 grow">
         <div
           v-for="(item, index) in visibleRedeemFields"
           :key="index"
-          class="!w-full p-0"
+          :class="[
+            index < 2 ? 'w-1/2 p-0' : 'w-full p-0'
+          ]"
         >
           <div
             v-if="item.show"
-            class="gap-4 px-5 py-5 border-b border-b-exd-light-grey"
+            :class="[
+              'gap-4 py-5 border-b border-b-exd-light-grey',
+              index === 0 ? 'pl-5 pr-2' : index === 1 ? 'pl-2 pr-5' : 'px-5'
+            ]"
           >
             <InputText
               v-if="
@@ -490,6 +495,7 @@ const validateOnSubmit = ref(false)
 const isLoadingPostalCode = ref(false)
 const insufficientDialogVisible = ref(false)
 const settings = useState('settings')
+
 
 const handleToggleModal = () => {
   if (disableRedeem.value) return

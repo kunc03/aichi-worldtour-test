@@ -2,12 +2,12 @@
   <div class="flex flex-col w-full">
     <label
       :for="`label-${label}`"
-      class="flex items-center gap-2 text-exd-gray-scorpion text-exd-1424"
+      class="block text-exd-gray-scorpion text-exd-1424"
       v-if="label !== ''"
       >{{ label }}
       <span
         v-if="required"
-        class="text-exd-0910 px-1 py-[2px] rounded-sm"
+        class="inline-block text-exd-0910 px-1 py-[2px] rounded-sm ml-2 align-middle"
         :style="{ backgroundColor: bgColor, color: 'var(--primary)' }"
         >{{ $t('required') }}</span
       ></label
