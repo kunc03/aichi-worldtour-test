@@ -2,12 +2,6 @@
   <div
     ref="containerRef"
     class="relative flex flex-col overflow-y-auto overscroll-none cursor-pointer grow min-h-svh"
-    :style="{
-      background:
-        tapSplashScreen?.bottom_background.type === 'image'
-          ? 'transparent'
-          : tapSplashScreen?.bottom_background.value
-    }"
     @click="handleShowModal"
     @scroll="handleScroll"
   >
