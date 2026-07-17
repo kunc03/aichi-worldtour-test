@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="containerRef"
     class="relative flex flex-col overflow-y-auto overscroll-none cursor-pointer grow min-h-svh"
     :style="{
       background:
@@ -113,22 +114,36 @@ const settings = useState('settings')
 
 const tapSplashScreen = computed(() => settings?.value?.gacha?.user_tap_splash_screen)
 const isBackgroundReady = ref(false);
-const isBottom = ref(false);
+const isBottom = ref(false) // Set default to false so it starts transparent
+const containerRef = ref(null)
 
 const handleScroll = (event) => {
-  const target = event.target
-  
-  // Hitung sisa jarak scroll ke bawah
+  // Support reading from direct scroll event or manual trigger
+  const target = event ? event.target : containerRef.value
+  if (!target) return
+
   const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
 
-  // Jika sisa scroll kurang dari atau mendekati tinggi fixed bottom (150px)
-  // Berikan toleransi offset sedikit (misal 5-10px) agar transisi aktif tepat sebelum mentok
+  // If remaining scroll is less than or equal to 145px (reaching the bottom edge), make it solid
   if (scrollBottom <= 145) {
     isBottom.value = true
   } else {
     isBottom.value = false
   }
 }
+
+// Watch for background readiness to calculate the initial scroll layout precisely after image renders
+watch(isBackgroundReady, async (ready) => {
+  if (ready) {
+    await nextTick()
+    handleScroll()
+  }
+})
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+  // Removed handleScroll from here to prevent premature calculation before image loads
+})
 
 // Helper function to preload image and detect when loaded
 const preloadImage = (url) => {
