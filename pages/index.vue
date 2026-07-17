@@ -119,7 +119,7 @@ const handleScroll = (event) => {
   const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
 
   // If remaining scroll is less than or equal to 145px (reaching the bottom edge), make it solid
-  if (scrollBottom <= 145) {
+  if (scrollBottom <= 150) {
     isBottom.value = true
   } else {
     isBottom.value = false
@@ -132,11 +132,6 @@ watch(isBackgroundReady, async (ready) => {
     await nextTick()
     handleScroll()
   }
-})
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeydown)
-  // Removed handleScroll from here to prevent premature calculation before image loads
 })
 
 // Helper function to preload image and detect when loaded
