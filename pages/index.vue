@@ -1,10 +1,21 @@
 <template>
   <div
-    class="relative flex flex-col overflow-y-auto cursor-pointer grow min-h-svh"
+    ref="containerRef"
+    class="relative flex flex-col overflow-y-auto overscroll-none cursor-pointer grow min-h-svh"
     @click="handleShowModal"
+    @scroll="handleScroll"
   >
     <!-- container scrollable -->
-    <div v-if="tapSplashScreen && isBackgroundReady" class="w-full flex-shrink-0">
+    <div 
+      v-if="tapSplashScreen && isBackgroundReady" 
+      class="w-full flex-shrink-0 pb-[150px]"
+      >
+      <div class="flex justify-center items-center gap-2 py-1 bg-black">
+        <img src="~/assets/images/icon-person.png" alt="icon-person" width="22" height="22" />
+        <h1 class="text-md text-center py-1 text-white">
+          {{ $t('myPage') }}
+        </h1>
+      </div>
       <img
         v-if="tapSplashScreen?.background.type === 'image'"
         :src="tapSplashScreen?.background.value"
@@ -23,16 +34,17 @@
     <!-- Tap screen -->
     <div
       v-if="tapSplashScreen && isBackgroundReady"
-      class="flex flex-col items-center justify-end flex-shrink-0 !bg-cover !bg-no-repeat !bg-center"
-      :style="{
-        background:
-          tapSplashScreen?.bottom_background.type === 'image'
-            ? `url(${tapSplashScreen?.bottom_background.value})`
-            : tapSplashScreen?.bottom_background.value
-      }"
+      class="fixed bottom-0 left-0 right-0 z-10 max-w-md mx-auto flex flex-col items-center justify-end flex-shrink-0"
     >
       <div
         class="w-full h-[150px] flex flex-col justify-center items-center pb-[5%] gap-3"
+        :class="isBottom ? 'opacity-100' : 'opacity-85'"
+        :style="{
+          background:
+            tapSplashScreen?.bottom_background.type === 'image'
+              ? `url(${tapSplashScreen?.bottom_background.value})`
+              : tapSplashScreen?.bottom_background.value
+        }"
       >
         <div v-if="tapSplashScreen?.tap_screen?.show_tap_screen == 1" class="w-[243px] h-[60.2px]">
           <TapScreen :color="tapSplashScreen?.tap_screen?.tap_screen_color" />
@@ -96,6 +108,31 @@ const settings = useState('settings')
 
 const tapSplashScreen = computed(() => settings?.value?.gacha?.user_tap_splash_screen)
 const isBackgroundReady = ref(false);
+const isBottom = ref(false) // Set default to false so it starts transparent
+const containerRef = ref(null)
+
+const handleScroll = (event) => {
+  // Support reading from direct scroll event or manual trigger
+  const target = event ? event.target : containerRef.value
+  if (!target) return
+
+  const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
+
+  // If remaining scroll is less than or equal to 145px (reaching the bottom edge), make it solid
+  if (scrollBottom <= 150) {
+    isBottom.value = true
+  } else {
+    isBottom.value = false
+  }
+}
+
+// Watch for background readiness to calculate the initial scroll layout precisely after image renders
+watch(isBackgroundReady, async (ready) => {
+  if (ready) {
+    await nextTick()
+    handleScroll()
+  }
+})
 
 // Helper function to preload image and detect when loaded
 const preloadImage = (url) => {
