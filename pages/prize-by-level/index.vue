@@ -47,7 +47,7 @@
 
       <template v-else>
         <PagesPrizeCard
-          v-for="prize in prizes.data"
+          v-for="prize in sortedPrizes"
           :key="prize.slug"
           :keyBody="prize.title"
           :body="prize.prizes"
@@ -205,6 +205,20 @@ const redeemFrom = computed(() => {
 const redeemTo = computed(() => {
   if (!redeemTotal.value) return 0
   return Math.min(redeemPage.value * redeemPerPage.value, redeemTotal.value)
+})
+
+const sortedPrizes = computed(() => {
+  if (!prizes.value?.data) return []
+
+  const list = Array.isArray(prizes.value.data)
+    ? [...prizes.value.data]
+    : Object.values(prizes.value.data)
+
+  return list.sort((a, b) => {
+    const levelA = a.prizes?.[0]?.required_level ?? Infinity
+    const levelB = b.prizes?.[0]?.required_level ?? Infinity
+    return levelA - levelB
+  })
 })
 
 const fetchingPrizesData = async () => {
