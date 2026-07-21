@@ -14,7 +14,10 @@
   >
     <div class="flex flex-col sm:mt-[30%] mt-[36%] items-center"></div>
 
-    <div class="relative flex flex-col gap-3 px-10 mb-10">
+    <div
+      class="relative flex flex-col gap-3 px-10"
+      :class="isFetchingRedeems || redeems.length > 0 ? 'mb-10' : 'sm:mb-[23%] mb-[28%]'"
+    >
       <template v-if="isFetchingPrizes">
         <div
           v-for="n in 3"
