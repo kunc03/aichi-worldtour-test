@@ -207,6 +207,7 @@ onUnmounted(() => {
       class="flex flex-col items-center justify-center w-full h-full text-exd-red"
     >
       <img
+        v-if="gacha.loading_screen.gif"
         :src="gacha.loading_screen.gif || ''"
         class="w-[100px] h-[100px]"
       />
