@@ -48,9 +48,16 @@
               v-if="
                 settings?.prize?.step_1?.has_been_redeemed?.show_prize_title
               "
-              class="font-semibold md:text-[15px] sm:text-[14px] text-[13px]"
+              class="font-semibold md:text-[15px] sm:text-[14px] text-[12px]"
             >
               {{ name }}
+            </p>
+
+            <p
+              v-if="level"
+              class="text-[10px] sm:text-[12px] font-medium text-red-500"
+            >
+              {{ $t('level') }}：{{ level }}
             </p>
 
             <p
@@ -59,18 +66,16 @@
                   ?.show_application_period
               "
               class="text-[10px] sm:text-[12px] font-medium"
-              :style="{
-                color: settings?.global?.text_colors?.secondary,
-              }"
+              :class="isLevel ? 'text-red-500' : ''"
+              :style="!isLevel ? { color: settings?.global?.text_colors?.secondary } : {}"
             >
               {{ $t('applicationPeriod') }}：{{ startedAt }}〜{{ expiredAt }}
             </p>
             <p
               v-if="redemptionDate"
               class="text-[10px] sm:text-[12px] font-medium"
-              :style="{
-                color: settings?.global?.text_colors?.secondary,
-              }"
+              :class="isLevel ? 'text-red-500' : ''"
+              :style="!isLevel ? { color: settings?.global?.text_colors?.secondary } : {}"
             >
               {{ $t('redemptionDate') }}：{{ redemptionDate }}
             </p>
@@ -82,7 +87,8 @@
 </template>
 
 <script setup>
-import { useRouter } from 'nuxt/app'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
   isFetching: { type: Boolean, default: false },
@@ -100,9 +106,14 @@ const props = defineProps({
     type: [Number, String],
     default: 0,
   },
+  basePath: {
+    type: String,
+    default: '/prize',
+  },
 })
 
 const color = ref('')
+const route = useRoute()
 const router = useRouter()
 const settings = useState('settings')
 
@@ -112,6 +123,22 @@ const id = ref('')
 const startedAt = ref('')
 const expiredAt = ref('')
 const redemptionDate = ref('')
+
+const isLevel = computed(() => {
+  return (
+    route.path.startsWith('/prize-by-level') ||
+    props.basePath === '/prize-by-level' ||
+    route.query.type === 'level' ||
+    Boolean(props.body?.level)
+  )
+})
+
+const level = computed(() => {
+  return (
+    props.body?.level ??
+    null
+  )
+})
 
 const handleGoToDetailRedeem = (id) => router.push(`/prize/history/${id}`)
 

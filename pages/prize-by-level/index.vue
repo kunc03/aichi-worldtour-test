@@ -106,6 +106,7 @@
           :body="redeem"
           :currentPoint="store.point"
           :is-fetching="isFetchingRedeems"
+          base-path="/prize-by-level"
         />
       </template>
 
@@ -303,8 +304,8 @@ const handleScrollUp = () => {
 
 const handleScrollDown = () => {
   if (prizeHistory.value) {
-    prizeHistory.value.style.paddingTop = '135px'
-    prizeHistory.value.style.marginTop = '-135px'
+    prizeHistory.value.style.paddingTop = '130px'
+    prizeHistory.value.style.marginTop = '-130px'
 
     prizeHistory.value.scrollIntoView({ behavior: 'smooth' })
 

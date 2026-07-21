@@ -363,5 +363,6 @@
   "playerName": "プレイヤーネーム",
   "zeny": "ゼニー",
   "prizeNotFound": "景品が見つかりませんでした。",
-  "back": "戻る"
+  "back": "戻る",
+  "level": "レベル"
 }

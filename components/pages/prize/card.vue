@@ -13,7 +13,7 @@
       "
       :class="`flex justify-between w-full px-2 py-1 min-h-6`"
     >
-      <p class="font-bold text-white text-exd-1624">{{ keyBody }}</p>
+      <p class="font-bold text-white text-[13px] sm:text-[14px] md:text-[16px]">{{ keyBody }}</p>
     </div>
     <template v-if="!isFetching">
       <ImageTextCard
