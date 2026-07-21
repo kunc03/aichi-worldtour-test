@@ -40,6 +40,11 @@ const useGachaStore = defineStore('useGachaStore', () => {
   const hideCharacterDetails = ref(true)
   const hideStoreDetails = ref(true)
 
+  const userExp = ref<number>(0)
+  const balanceExp = ref<number>(0)
+  const pointAmount = ref<number>(0)
+  const pointBalance = ref<number>(0)
+
   const calculateStar = (characterStar: any) => {
     const starMapping: Record<number, number> = {
       1: 0,
@@ -93,6 +98,11 @@ const useGachaStore = defineStore('useGachaStore', () => {
     hideCharacterInfo.value = storage.hide_character_info
     hideStoreDetails.value = storage.hide_store_details
     hideCharacterDetails.value = storage.hide_character_details
+
+    userExp.value = Number(storage.user_exp ?? 0)
+    balanceExp.value = Number(storage.balance_exp ?? 0)
+    pointAmount.value = Number(storage.point_amount ?? 0)
+    pointBalance.value = Number(storage.point_balance ?? 0)
 
     if (storage.point_category_is_fail) {
       popupButton.value = t('playAgain')
@@ -166,6 +176,7 @@ const useGachaStore = defineStore('useGachaStore', () => {
 
         const externalPrize = prizeData?.external_prize
         const spinType = useState('spin_type')
+        const userPointObj = prizeData?.userPoint || prizeData?.user_point
 
         sessionStorage.setItem('IS_ALREADY_SPIN', prizeData?.is_already_spin)
         sessionStorage.setItem('SPIN_TYPE', spinType.value)
@@ -212,6 +223,10 @@ const useGachaStore = defineStore('useGachaStore', () => {
           hide_character_details:
             !settings.value?.flow?.screens?.spin_gacha_2_screen
               ?.display_character_introduction?.character_details,
+          user_exp: Number(userPointObj?.exp ?? 0),
+          balance_exp: Number(userPointObj?.balance_exp ?? 0),
+          point_amount: Number(userPointObj?.amount ?? 0),
+          point_balance: Number(userPointObj?.balance ?? 0),
         }
       } else {
         const storedData = useCookie('VALID_PASSWORD')
@@ -222,6 +237,7 @@ const useGachaStore = defineStore('useGachaStore', () => {
         })
 
         const spinType = useState('spin_type')
+        const userPointObj = data.userPoint || data.user_point
 
         sessionStorage.setItem('IS_ALREADY_SPIN', data.is_already_spin)
         sessionStorage.setItem('SPIN_TYPE', spinType.value)
@@ -268,6 +284,10 @@ const useGachaStore = defineStore('useGachaStore', () => {
           hide_character_details:
             !settings.value?.flow?.screens?.spin_gacha_2_screen
               ?.display_character_introduction?.character_details,
+          user_exp: Number(userPointObj?.exp ?? 0),
+          balance_exp: Number(userPointObj?.balance_exp ?? 0),
+          point_amount: Number(userPointObj?.amount ?? 0),
+          point_balance: Number(userPointObj?.balance ?? 0),
         }
       }
     } else {
@@ -282,6 +302,8 @@ const useGachaStore = defineStore('useGachaStore', () => {
           password: parsedData.password,
         },
       })
+
+      const userPointObj = data.userPoint || data.user_point || data.point
 
       storage = {
         location_id: data.location?.id ?? null,
@@ -329,6 +351,10 @@ const useGachaStore = defineStore('useGachaStore', () => {
         hide_character_details:
           !settings.value?.flow?.screens?.spin_gacha_2_screen
             ?.display_character_introduction?.character_details,
+        user_exp: Number(userPointObj?.exp ?? 0),
+        balance_exp: Number(userPointObj?.balance_exp ?? 0),
+        point_amount: Number(userPointObj?.amount ?? 0),
+        point_balance: Number(userPointObj?.balance ?? 0),
       }
     }
 
@@ -370,6 +396,11 @@ const useGachaStore = defineStore('useGachaStore', () => {
     hideCharacterInfo,
     hideCharacterDetails,
     hideStoreDetails,
+
+    userExp,
+    balanceExp,
+    pointAmount,
+    pointBalance,
 
     loadGachaData,
   }

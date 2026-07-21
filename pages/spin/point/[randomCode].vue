@@ -88,7 +88,19 @@
         </p>
       </div>
     </div>
-    <!-- <div class="absolute-10 top-1/2 translate-y-[80%]"></div> -->
+    <!-- EXP & Level Progress Bar -->
+    <div
+      v-if="gachaStore.userExp > 0 || gachaStore.balanceExp > 0"
+      class="w-full absolute bottom-[92px] sm:bottom-[102px] z-[1050] px-4 pointer-events-auto"
+    >
+      <ExpProgressBar
+        :gainedExp="gachaStore.userExp"
+        :balanceExp="gachaStore.balanceExp"
+        :currentLevel="store.level"
+        :remainingExp="store.exp"
+      />
+    </div>
+
     <div class="w-full absolute bottom-0 z-[1100]">
       <SolidButton
         :label="gacha?.spin_gacha_1_screen?.after_gacha_1_screen?.button_text"
@@ -122,6 +134,8 @@
 <script setup>
 import { storeToRefs } from 'pinia'
 import useGachaStore from '~/composables/useGachaStore'
+import { store } from '~/stores/dashboard.js'
+import ExpProgressBar from '~/components/ExpProgressBar.vue'
 import moment from 'moment'
 import { useI18n } from 'vue-i18n'
 
@@ -248,6 +262,9 @@ onMounted(async () => {
   }
 
   await gachaStore.loadGachaData(route.params.randomCode || route.params.slug, gachaType.value === 'external', route.query)
+  if (TOKEN.value && USER.value) {
+    store.fetchingDashboardData().catch(() => {})
+  }
 
   disabledButton.value = !(showTapScreen || showCharScreen)
 })
