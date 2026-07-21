@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-sm overflow-hidden rounded-xl" v-if="body.length > 0">
+  <div class="max-w-sm overflow-hidden rounded-xl" v-if="visibleBody.length > 0">
     <div
       v-if="(headColor || headImage)"
       :style="
@@ -17,7 +17,7 @@
     </div>
     <template v-if="!isFetching">
       <ImageTextCard
-        v-for="item in body"
+        v-for="item in visibleBody"
         :key="item.id"
         :on-click="() => handleGoToDetailRedeem(item.id)"
         :image-card="item.image"
@@ -57,10 +57,12 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 const { t } = useI18n()
+const router = useRouter()
 
 const props = defineProps({
   isFetching: { type: Boolean, default: true },
@@ -102,16 +104,17 @@ const props = defineProps({
   },
 })
 
+const visibleBody = computed(() => {
+  if (props.basePath === '/prize-by-level') {
+    return props.body?.filter((item) => !item.is_redeemed) || []
+  }
+  return props.body || []
+})
+
 const totalGift = ref(null)
 
-const router = useRouter()
 const settings = useState('settings')
 const handleGoToDetailRedeem = (id) => router.push(`${props.basePath}/${id}`)
-
-const formatDate = (datetime) => {
-  const date = new Date(datetime)
-  return date.toISOString().split('T')[0]
-}
 
 const handleTotalData = () => {
   totalGift.value = t('canBeReplaced', { limit: props.totalData })
