@@ -362,5 +362,10 @@
   "playerName": "Player Name",
   "zeny": "Zeny",
   "prizeNotFound": "Prize not found.",
-  "back": "Back"
+  "back": "Back",
+  "growthExp": "Growth EXP",
+  "totalExp": "Total:",
+  "remainingExpToNextLevel": "{exp} EXP to Next Lv.",
+  "guestMode": "Guest",
+  "loginToEarnExp": "Login to accumulate EXP & Level"
 }

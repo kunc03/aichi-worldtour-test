@@ -90,7 +90,7 @@
     </div>
     <!-- EXP & Level Progress Bar -->
     <div
-      v-if="gachaStore.userExp > 0 || gachaStore.balanceExp > 0"
+      v-if="gachaStore.userExp > 0 || gachaStore.balanceExp > 0 || !isLoggedIn"
       class="w-full absolute bottom-[92px] sm:bottom-[102px] z-[1050] px-4 pointer-events-auto"
     >
       <ExpProgressBar
@@ -98,6 +98,8 @@
         :balanceExp="gachaStore.balanceExp"
         :currentLevel="store.level"
         :remainingExp="store.exp"
+        :isLoggedIn="isLoggedIn"
+        @clickLogin="modalLogin = true"
       />
     </div>
 
@@ -145,6 +147,7 @@ const route = useRoute()
 const apiPoint = ref(null)
 const USER = useCookie('USER')
 const TOKEN = useCookie('TOKEN')
+const isLoggedIn = computed(() => !!(TOKEN.value && USER.value))
 const playVideo = ref(false)
 const { encryptData, decryptData } = useEncryption()
 

@@ -362,6 +362,10 @@
     "playerName": "玩家名字",
     "zeny": "Zeny",
     "prizeNotFound": "找不到獎品。",
-    "back": "返回"
+    "back": "返回",
+    "growthExp": "EXP成長",
+    "totalExp": "總計:",
+    "remainingExpToNextLevel": "距下一級還需 {exp} EXP",
+    "guestMode": "訪客",
+    "loginToEarnExp": "登錄以積累EXP和等級"
 }
-  

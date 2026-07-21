@@ -363,5 +363,10 @@
   "playerName": "プレイヤーネーム",
   "zeny": "ゼニー",
   "prizeNotFound": "景品が見つかりませんでした。",
-  "back": "戻る"
+  "back": "戻る",
+  "growthExp": "EXP成長",
+  "totalExp": "合計:",
+  "remainingExpToNextLevel": "Lv.UPまであと {exp} EXP",
+  "guestMode": "ゲスト",
+  "loginToEarnExp": "ログインしてEXPとLvを貯めよう"
 }

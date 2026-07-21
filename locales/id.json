@@ -362,6 +362,11 @@
   "playerName": "Nama Pemain",
   "zeny": "Zeny",
   "prizeNotFound": "Hadiah tidak ditemukan.",
-  "back": "Kembali"
+  "back": "Kembali",
+  "growthExp": "Pertumbuhan EXP",
+  "totalExp": "Total:",
+  "remainingExpToNextLevel": "Sisa: {exp} EXP lagi",
+  "guestMode": "Tamu",
+  "loginToEarnExp": "Login untuk kumpulkan EXP & Level"
 }
   
