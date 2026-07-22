@@ -1,15 +1,16 @@
 <template>
-  <HeaderBar hasBack>
-    <p
-      style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
-      class="text-exd-gray-scorpion font-bold text-exd-1824.52"
-    >
-      {{ historyData?.page_title }}
-    </p>
-  </HeaderBar>
-  <div class="flex flex-col gap-3 px-8 pt-32 text-black">
-    <div class="max-w-sm bg-white rounded-lg shadow relative">
-      <div class="w-full relative">
+  <div>
+    <HeaderBar hasBack>
+      <p
+        style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
+        class="text-exd-gray-scorpion font-bold text-exd-1824.52"
+      >
+        {{ historyData?.page_title }}
+      </p>
+    </HeaderBar>
+    <div class="flex flex-col gap-3 px-8 pt-32 text-black">
+    <div class="relative max-w-sm bg-white rounded-lg shadow">
+      <div class="relative w-full">
         <!-- Outside Sparkles (rendered outside overflow-hidden, floats around card) -->
         <CardSparkles
           :show="showRewardAnimation"
@@ -21,7 +22,7 @@
         />
 
         <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
-        <div class="w-full overflow-hidden rounded-t-lg relative">
+        <div class="relative w-full overflow-hidden rounded-t-lg">
           <Skeleton v-if="isFetching" class="!w-full !h-full"></Skeleton>
           <template v-else>
             <div class="relative w-full h-full">
@@ -266,21 +267,22 @@
         />
       </div>
     </div>
-  </div>
-
-  <transition name="slide-right">
-    <div
-      v-if="showSuccessPopup"
-      class="flex items-center gap-2 popup-success bg-exd-dark-grey"
-    >
-      <div
-        class="flex items-center justify-center rounded-full w-7 h-7 bg-exd-green text-exd-1320"
-      >
-        <img :src="check" alt="success" class="w-6 h-6" />
-      </div>
-      {{ $t('downloadImage') }}
     </div>
-  </transition>
+
+    <transition name="slide-right">
+      <div
+        v-if="showSuccessPopup"
+        class="flex items-center gap-2 popup-success bg-exd-dark-grey"
+      >
+        <div
+          class="flex items-center justify-center rounded-full w-7 h-7 bg-exd-green text-exd-1320"
+        >
+          <img :src="check" alt="success" class="w-6 h-6" />
+        </div>
+        {{ $t('downloadImage') }}
+      </div>
+    </transition>
+  </div>
 </template>
 
 <script setup>

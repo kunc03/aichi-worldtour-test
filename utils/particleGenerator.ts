@@ -1,9 +1,27 @@
 import { distance } from '~/utils/colorEffects'
 
+// Seeded LCG: full-period 0-1
+let _seed = 1
+function seededRand(id: number): number {
+  _seed = (id * 9301 + 49297) % 233280
+  return _seed / 233280
+}
+
+let responsiveScale = 1
+function updateResponsiveScale() {
+  if (typeof window !== 'undefined') {
+    responsiveScale = Math.min(1, window.innerWidth / 430)
+  }
+}
+updateResponsiveScale()
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', updateResponsiveScale)
+}
+
 export const generateCardParticles = (effectType: string, activeColors: any): any[] => {
   const list: any[] = []
   let id = 0
-  const maxAttempts = 120
+  const maxAttempts = 150 // more attempts for tighter distribution
 
   const tryAddStar = (
     group: string,
@@ -18,21 +36,21 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
         if (effectType === 'snow') {
           type = 'snow'
         } else if (effectType === 'winter_stardust') {
-          type = Math.random() < 0.33 ? 'snow' : Math.random() > 0.5 ? 'dust' : 'star'
+          type = seededRand(id * 3 + 1) < 0.33 ? 'snow' : seededRand(id * 7 + 1) > 0.5 ? 'dust' : 'star'
         } else if (effectType === 'dust') {
           type = 'dust'
         } else if (effectType === 'star') {
           type = 'star'
         } else {
-          type = Math.random() > 0.5 ? 'dust' : 'star'
+          type = seededRand(id * 11 + 1) > 0.5 ? 'dust' : 'star'
         }
       }
 
       let { x, y, angle, isOutside } = getCoords()
 
       if (type === 'snow-fg') {
-        x = Math.random() < 0.5 ? 22 + Math.random() * 16 : 62 + Math.random() * 16
-        y = 15 + Math.random() * 70
+        x = seededRand(id * 13 + 1) < 0.5 ? 22 + seededRand(id * 17 + 1) * 16 : 62 + seededRand(id * 19 + 1) * 16
+        y = 15 + seededRand(id * 23 + 1) * 70
         isOutside = false
       }
 
@@ -47,100 +65,99 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       }
 
       if (!collision) {
-        let duration = 0.8 + Math.random() * 1.2
-        const delay = Math.random() * 1.5
-        const rotation = Math.random() * 360
+        let duration = 0.8 + seededRand(id * 29 + 1) * 1.2
+        const delay = seededRand(id * 31 + 1) * 1.5
+        const rotation = seededRand(id * 37 + 1) * 360
 
         let animationClass = 'animate-dust-float'
         let zIndex = 7
-        let driftX = (Math.random() - 0.5) * 20
-        let driftY = -(30 + Math.random() * 20)
+        let driftX = (seededRand(id * 41 + 1) - 0.5) * 20
+        let driftY = -(30 + seededRand(id * 43 + 1) * 20)
         let driftRotate = 0
 
         let shapeIndex = 0
-        const starColor = null
-        const starGlow = null
 
         if (type === 'snow') {
-          animationClass = 'animate-crystal-spin'
+          animationClass = 'animate-crystal-sway'
           zIndex = 4
           driftX = 0
           driftY = 0
           driftRotate = 0
-          duration = 8.0 + ((id * 0.73) % 7.0)
+          duration = 6.0 + ((id * 0.73) % 4.0)
           shapeIndex = id % 4
         } else if (type === 'snow-fg') {
-          animationClass = 'animate-crystal-spin'
+          animationClass = 'animate-crystal-sway'
           zIndex = 16
           driftX = 0
           driftY = 0
           driftRotate = 0
-          duration = 7.0 + ((id * 0.59) % 5.0)
+          duration = 6.0 + ((id * 0.59) % 3.0)
           shapeIndex = id % 4
         } else if (effectType === 'winter_stardust' && group !== 'tiny') {
           if (type === 'dust') {
-            const animDustOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse']
-            animationClass = animDustOpts[Math.floor(Math.random() * animDustOpts.length)]
+            const animOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse']
+            animationClass = animOpts[Math.floor(seededRand(id * 47 + 1) * animOpts.length)]
             zIndex = 10
-            driftX = (Math.random() - 0.5) * 18
-            driftY = (Math.random() - 0.5) * 18
+            driftX = (seededRand(id * 53 + 1) - 0.5) * 16
+            driftY = (seededRand(id * 59 + 1) - 0.5) * 16
             driftRotate = 0
             shapeIndex = 0
-            duration = 2.5 + Math.random() * 2.5
+            duration = 2.5 + seededRand(id * 61 + 1) * 2.5
           } else {
-            const animStarOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer']
-            animationClass = animStarOpts[Math.floor(Math.random() * animStarOpts.length)]
+            const animOpts = ['animate-fore-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer']
+            animationClass = animOpts[Math.floor(seededRand(id * 67 + 1) * animOpts.length)]
             zIndex = 12
-            driftX = (Math.random() - 0.5) * 14
-            driftY = (Math.random() - 0.5) * 14
-            const rotateDir = Math.random() > 0.5 ? 1 : -1
-            driftRotate = rotateDir * (10 + Math.random() * 20)
-            shapeIndex = Math.floor(Math.random() * 2)
-            duration = 1.8 + Math.random() * 2.2
+            driftX = (seededRand(id * 71 + 1) - 0.5) * 12
+            driftY = (seededRand(id * 73 + 1) - 0.5) * 12
+            const rotateDir = seededRand(id * 79 + 1) > 0.5 ? 1 : -1
+            driftRotate = rotateDir * (10 + seededRand(id * 83 + 1) * 20)
+            shapeIndex = Math.floor(seededRand(id * 89 + 1) * 2)
+            duration = 1.8 + seededRand(id * 97 + 1) * 2.2
           }
         } else if (group === 'large') {
           const animOptions = ['animate-fore-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer']
-          animationClass = animOptions[Math.floor(Math.random() * animOptions.length)]
+          animationClass = animOptions[Math.floor(seededRand(id * 101 + 1) * animOptions.length)]
           zIndex = 12
-          driftX = (Math.random() - 0.5) * 12
-          driftY = (Math.random() - 0.5) * 12
-          const rotateDir = Math.random() > 0.5 ? 1 : -1
-          driftRotate = rotateDir * (15 + Math.random() * 15)
-          shapeIndex = Math.floor(Math.random() * 3)
+          driftX = (seededRand(id * 103 + 1) - 0.5) * 10
+          driftY = (seededRand(id * 107 + 1) - 0.5) * 10
+          const rotateDir = seededRand(id * 109 + 1) > 0.5 ? 1 : -1
+          driftRotate = rotateDir * (15 + seededRand(id * 113 + 1) * 15)
+          shapeIndex = Math.floor(seededRand(id * 127 + 1) * 3)
 
           if (effectType === 'dust') {
             type = 'dust'
           } else if (effectType === 'star') {
             type = 'star'
           } else {
-            type = Math.random() > 0.5 ? 'dust' : 'star'
+            type = seededRand(id * 131 + 1) > 0.5 ? 'dust' : 'star'
           }
         } else if (group === 'medium') {
           const animOptions = ['animate-back-sparkle', 'animate-twinkle-pulse', 'animate-fast-shimmer', 'animate-slow-grow-fade']
-          animationClass = animOptions[Math.floor(Math.random() * animOptions.length)]
+          animationClass = animOptions[Math.floor(seededRand(id * 137 + 1) * animOptions.length)]
           zIndex = 4
-          driftX = (Math.random() - 0.5) * 6
-          driftY = (Math.random() - 0.5) * 6
+          driftX = (seededRand(id * 139 + 1) - 0.5) * 6
+          driftY = (seededRand(id * 149 + 1) - 0.5) * 6
 
           if (effectType === 'star') {
-            shapeIndex = Math.random() > 0.5 ? 0 : 2
+            shapeIndex = seededRand(id * 151 + 1) > 0.5 ? 0 : 2
             type = 'star'
           } else if (effectType === 'dust') {
             shapeIndex = 1
             type = 'dust'
           } else {
-            type = Math.random() < 0.65 ? 'dust' : 'star'
+            type = seededRand(id * 157 + 1) < 0.65 ? 'dust' : 'star'
             if (type === 'dust') {
               shapeIndex = 1
             } else {
-              shapeIndex = Math.random() > 0.5 ? 0 : 2
+              shapeIndex = seededRand(id * 163 + 1) > 0.5 ? 0 : 2
             }
           }
         } else {
+          // tiny
           animationClass = 'animate-dust-float'
           zIndex = 7
-          driftX = (Math.random() - 0.5) * 8
-          driftY = -(45 + Math.random() * 25)
+          driftX = (seededRand(id * 167 + 1) - 0.5) * 8
+          driftY = -(45 + seededRand(id * 173 + 1) * 25)
 
           if (effectType === 'star') {
             shapeIndex = 0
@@ -149,7 +166,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
             shapeIndex = 1
             type = 'dust'
           } else {
-            type = Math.random() < 0.7 ? 'dust' : 'star'
+            type = seededRand(id * 179 + 1) < 0.7 ? 'dust' : 'star'
             shapeIndex = type === 'dust' ? 1 : 0
           }
         }
@@ -165,16 +182,18 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
 
         const isSnowFlake = effectType === 'snow'
         const sizeMultiplier = isSnowFlake ? 0.4 + ((id * 0.17) % 0.8) : 1
+        // Scale by responsive factor
+        const sizeScaled = size * sizeMultiplier * responsiveScale
         const outerStyle = {
           left: `${x}%`,
           top: `${y}%`,
-          width: `${size * sizeMultiplier}px`,
-          height: `${size * sizeMultiplier}px`,
+          width: `${sizeScaled}px`,
+          height: `${sizeScaled}px`,
           transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
           zIndex,
           '--dest-x': `${x - 50}%`,
           '--dest-y': `${y - 50}%`,
-          '--entrance-delay': `${Math.random() * 0.45}s`,
+          '--entrance-delay': `${seededRand(id * 181 + 1) * 0.6}s`,
         }
 
         const innerStyle = {
@@ -196,8 +215,6 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
           shapeIndex,
           type: type === 'snow-fg' ? 'snow' : type,
           animationClass,
-          color: starColor,
-          glow: starGlow,
           outerStyle,
           innerStyle,
           isOutside,
@@ -210,18 +227,23 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
 
   const isWinterStardust = effectType === 'winter_stardust'
   const isSnow = effectType === 'snow'
+  const isStardust = ['stardust', 'star', 'dust'].includes(effectType)
 
+  // Responsive density
+  const densityScale = responsiveScale
+
+  // Helper: Poisson-disc-like stratified square coords with corner-weighted outside
   const getStratifiedSquareCoords = (
     index: number,
     count: number,
     halfWidth: number,
-    maxInsideProb = 0.05
+    maxInsideProb = 0.08
   ) => {
     let baseSide = 0
     let localOffsetRatio = 0
     const sideRatio = index / count
 
-    if (['stardust', 'star', 'dust'].includes(effectType)) {
+    if (isStardust) {
       if (sideRatio < 0.35) {
         if (sideRatio < 0.175) {
           baseSide = 2
@@ -261,8 +283,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
     }
 
     const baseOffset = (localOffsetRatio - 0.5) * 2 * halfWidth
-    const isOutside = Math.random() > maxInsideProb
-    const offset = isOutside ? 2 + Math.random() * 26 : -Math.random() * 3
+    const isOutside = seededRand(index * 191 + 1) > maxInsideProb
+    const offset = isOutside ? 2 + seededRand(index * 193 + 1) * 28 : -seededRand(index * 197 + 1) * 3
 
     let x = 50
     let y = 50
@@ -281,7 +303,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       y = 50 + baseOffset
     }
 
-    const jitter = (Math.random() - 0.5) * 22
+    const jitter = (seededRand(index * 199 + 1) - 0.5) * 20
     if (baseSide === 0 || baseSide === 1) {
       x += jitter
     } else {
@@ -292,100 +314,98 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
     return { x, y, angle, isOutside }
   }
 
-  const isStardust = ['stardust', 'star', 'dust'].includes(effectType)
-
-  const largeCount = isWinterStardust ? 12 : isSnow ? 30 : isStardust ? 24 : 10
-  const largeDist = isWinterStardust ? 7.5 : isStardust ? 5.5 : 9.5
+  // Large
+  const largeCount = Math.round((isWinterStardust ? 12 : isSnow ? 24 : isStardust ? 20 : 10) * densityScale)
+  const largeDist = isWinterStardust ? 9 : isStardust ? 7 : isSnow ? 11 : 11
   for (let i = 0; i < largeCount; i++) {
     tryAddStar(
       'large',
-      22 + Math.random() * 12,
+      22 + seededRand(i * 211 + 1) * 12,
       () => {
-        if (isSnow) {
-          return getStratifiedSquareCoords(i, largeCount, 33, 0.18)
-        }
+        if (isSnow) return getStratifiedSquareCoords(i, largeCount, 33, 0.15)
         return getStratifiedSquareCoords(i, largeCount, 31, 0.05)
       },
       largeDist
     )
   }
 
-  const mediumCount = isWinterStardust ? 25 : isSnow ? 55 : isStardust ? 48 : 20
-  const mediumDist = isWinterStardust ? 5.5 : isStardust ? 4.0 : 7
+  // Medium
+  const mediumCount = Math.round((isWinterStardust ? 22 : isSnow ? 45 : isStardust ? 40 : 18) * densityScale)
+  const mediumDist = isWinterStardust ? 6.5 : isStardust ? 5 : isSnow ? 8 : 8
   for (let i = 0; i < mediumCount; i++) {
     tryAddStar(
       'medium',
-      12 + Math.random() * 10,
+      12 + seededRand(i * 223 + 1) * 10,
       () => {
-        if (isSnow) {
-          return getStratifiedSquareCoords(i, mediumCount, 33, 0.18)
-        }
+        if (isSnow) return getStratifiedSquareCoords(i, mediumCount, 33, 0.15)
         return getStratifiedSquareCoords(i, mediumCount, 32, 0.05)
       },
       mediumDist
     )
   }
 
-  const tinyCount = isWinterStardust ? 45 : isSnow ? 75 : isStardust ? 65 : 35
-  const tinyDist = isWinterStardust ? 3.5 : isStardust ? 2.2 : 4.5
+  // Tiny
+  const tinyCount = Math.round((isWinterStardust ? 40 : isSnow ? 60 : isStardust ? 55 : 30) * densityScale)
+  const tinyDist = isWinterStardust ? 4 : isStardust ? 3 : isSnow ? 5 : 5
   for (let i = 0; i < tinyCount; i++) {
     tryAddStar(
       'tiny',
-      4 + Math.random() * 6,
+      4 + seededRand(i * 227 + 1) * 6,
       () => {
-        if (isSnow) {
-          return getStratifiedSquareCoords(i, tinyCount, 33, 0.18)
-        }
+        if (isSnow) return getStratifiedSquareCoords(i, tinyCount, 33, 0.15)
         return getStratifiedSquareCoords(i, tinyCount, 33, 0.05)
       },
       tinyDist
     )
   }
 
-  const sideCount = isSnow ? 0 : isStardust ? 14 : 8
+  // Side/outside particles: corner-weighted for natural look
+  const sideCount = Math.round((isSnow ? 0 : isStardust ? 16 : 10) * densityScale)
   for (let i = 0; i < sideCount; i++) {
     tryAddStar(
       'medium',
-      10 + Math.random() * 8,
+      10 + seededRand(i * 229 + 1) * 8,
       () => {
-        const isLeft = Math.random() > 0.5
-        const angle = isLeft ? 135 + Math.random() * 90 : -45 + Math.random() * 90
-
-        const radius = 34 + Math.random() * 14
+        const seed = seededRand(i * 233 + 1)
+        // Weight towards corners: use squared distribution so more land near corners
+        const t = seed * seed
+        const angle = t * 360
+        const radius = 28 + seededRand(i * 239 + 1) * 12
         const x = 50 + Math.cos((angle * Math.PI) / 180) * radius
         const y = 50 + Math.sin((angle * Math.PI) / 180) * radius
         const isOutside = true
         return { x, y, angle, isOutside }
       },
-      isStardust ? 3.5 : 6.0
+      isStardust ? 4 : 6.5
     )
   }
 
+  // Snow/winter_stardust foreground particles (same snow type, no redundancy)
   if (isSnow || isWinterStardust) {
-    const fgCount = isWinterStardust ? 2 : 5
-    for (let i = 0; i < fgCount; i++) {
+    const fgCountVal = isWinterStardust ? 2 : 4
+    for (let i = 0; i < fgCountVal; i++) {
       tryAddStar(
         'large',
-        20 + Math.random() * 10,
-        () => ({ x: 50, y: 50, angle: 0, isOutside: false }),
+        20 + seededRand(i * 241 + 1) * 10,
+        () => ({ x: 50 + (seededRand(i * 251 + 1) - 0.5) * 40, y: 50 + (seededRand(i * 257 + 1) - 0.5) * 40, angle: 0, isOutside: false }),
         0,
         'snow-fg'
       )
     }
-    for (let i = 0; i < fgCount; i++) {
+    for (let i = 0; i < fgCountVal; i++) {
       tryAddStar(
         'medium',
-        10 + Math.random() * 8,
-        () => ({ x: 50, y: 50, angle: 0, isOutside: false }),
+        10 + seededRand(i * 263 + 1) * 8,
+        () => ({ x: 50 + (seededRand(i * 269 + 1) - 0.5) * 40, y: 50 + (seededRand(i * 271 + 1) - 0.5) * 40, angle: 0, isOutside: false }),
         0,
         'snow-fg'
       )
     }
-    for (let i = 0; i < fgCount; i++) {
+    for (let i = 0; i < fgCountVal; i++) {
       tryAddStar(
         'tiny',
-        4 + Math.random() * 5,
-        () => ({ x: 50, y: 50, angle: 0, isOutside: false }),
+        4 + seededRand(i * 277 + 1) * 5,
+        () => ({ x: 50 + (seededRand(i * 281 + 1) - 0.5) * 40, y: 50 + (seededRand(i * 283 + 1) - 0.5) * 40, angle: 0, isOutside: false }),
         0,
         'snow-fg'
       )

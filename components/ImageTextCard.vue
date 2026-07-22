@@ -1,6 +1,7 @@
 <template>
-  <template v-if="!isFetching">
+  <div>
     <div
+      v-if="!isFetching"
       :class="[
         roundedClass,
         'bg-white w-full p-3 inline-flex gap-2 border-b border-b-exd-light-grey relative',
@@ -30,9 +31,8 @@
         <CharacterCard :image="imageCard" variant="without-background" />
       </div>
     </div>
-  </template>
-  <template v-else>
     <div
+      v-else
       :class="[
         roundedClass,
         'bg-white p-3 inline-flex gap-2 border-b border-b-exd-light-grey w-100 relative',
@@ -59,7 +59,7 @@
         />
       </div>
     </div>
-  </template>
+  </div>
 </template>
 
 <script setup>
