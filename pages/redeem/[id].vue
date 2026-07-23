@@ -23,23 +23,23 @@
     }"
   >
     <div
-      class="relative w-full px-3 mb-20 overflow-y-auto overflow-x-hidden border border-b-0 border-gray-200"
+      class="relative w-full px-3 mb-20 overflow-x-hidden overflow-y-auto border border-b-0 border-gray-200"
     >
       <div class="w-full flex flex-col items-center justify-center text-[15px]">
-        <div v-if="isFetching" class="w-full flex flex-col items-center justify-center pt-32 pb-10 gap-2">
+        <div v-if="isFetching" class="flex flex-col items-center justify-center w-full gap-2 pt-32 pb-10">
           <Skeleton class="!w-64 !h-6 bg-gray-200" />
           <Skeleton class="!w-48 !h-4 bg-gray-200 mt-2" />
         </div>
         <h1
           v-else
-          class="flex justify-center w-full pt-32 pb-10 font-bold text-exd-gray-scorpion text-center whitespace-pre-line leading-relaxed"
+          class="flex justify-center w-full pt-32 pb-10 font-bold leading-relaxed text-center whitespace-pre-line text-exd-gray-scorpion"
         >
           {{ (settings?.prize?.step_2?.[type]?.data?.sub_title || settings?.prize?.step_2?.[type]?.data?.page_sub_title)?.replace(/\\\\n|\\n/g, '\n') }}
         </h1>
       </div>
 
       <!-- Skeleton Form Fields -->
-      <div v-if="isFetching" class="flex flex-wrap px-3 grow w-full">
+      <div v-if="isFetching" class="flex flex-wrap w-full px-3 grow">
         <!-- Row 1: Two side-by-side fields -->
         <div class="w-1/2 p-0">
           <div class="flex flex-col gap-2 py-5 pl-5 pr-2 border-b border-b-exd-light-grey">
@@ -56,7 +56,7 @@
 
         <!-- Row 2: Full-width field -->
         <div class="w-full p-0">
-          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+          <div class="flex flex-col gap-2 px-5 py-5 border-b border-b-exd-light-grey">
             <Skeleton class="!w-24 !h-4 bg-gray-200" />
             <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
           </div>
@@ -64,7 +64,7 @@
 
         <!-- Row 3: Full-width field -->
         <div class="w-full p-0">
-          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+          <div class="flex flex-col gap-2 px-5 py-5 border-b border-b-exd-light-grey">
             <Skeleton class="!w-20 !h-4 bg-gray-200" />
             <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
           </div>
@@ -72,7 +72,7 @@
 
         <!-- Row 4: Full-width field -->
         <div class="w-full p-0">
-          <div class="flex flex-col gap-2 py-5 px-5 border-b border-b-exd-light-grey">
+          <div class="flex flex-col gap-2 px-5 py-5 border-b border-b-exd-light-grey">
             <Skeleton class="!w-32 !h-4 bg-gray-200" />
             <Skeleton class="!w-full !h-10 bg-gray-200 !rounded-md" />
           </div>
@@ -438,9 +438,9 @@
     <div class="mt-2" />
     <div v-if="!isFetching && type" class="fixed bottom-0 z-50 w-full max-w-md mx-auto mb-2">
       <SolidButton
-        :label="isLoading ? 'Loading...' : settings?.prize?.step_2?.[type]?.data?.button_text"
+        :label="isLoading ? $t('loading') : settings?.prize?.step_2?.[type]?.data?.button_text"
         :has-loading="isLoading"
-        :disabled="disableRedeem || isLoading"
+        :disabled="disableRedeem || isLoading || insufficientDialogVisible"
         :bgColor="
           settings?.prize?.step_2?.[type]?.data?.button_and_text_color?.background
         "
@@ -480,14 +480,16 @@
             class="w-10 h-10"
             :style="{ color: settings?.global?.icon_color?.background }"
           />
-          <p
-            class="font-bold text-center text-exd-1424"
+          <div
+            class="font-bold text-start text-exd-1224"
             :style="{
               color: settings?.global?.modal?.text_color,
+              whiteSpace: 'pre-line',
+              wordBreak: 'break-word',
+              wordWrap: 'break-word',
             }"
-          >
-            {{ apiErrorMessage || $t('cannotClaim') }}
-          </p>
+            v-html="(apiErrorMessage || $t('cannotClaim')).replace(/\\n/g, '<br>')"
+          />
 
           <SolidButton
             :on-click="() => navigateTo('/dashboard')"
@@ -557,13 +559,47 @@ const handleClose = () => {
 
 const handleGoToClaim = () => router.push(`/claim/${route.params.id}`)
 const errorKeyPostCode = ref('')
-const errorPostCodeMessage = computed(() => t(errorKeyPostCode.value))
+const errorPostCodeMessage = computed(() => errorKeyPostCode.value === '' ? '' : t(errorKeyPostCode.value))
 const errorPhoneNumber = ref('')
 const errorEmailMessage = ref('')
 const errorPasswordMessage = ref('')
 
 const form = ref({})
 const redeemData = computed(() => settings.value?.prize?.step_2?.[type.value]?.data || {})
+
+const isFormValid = computed(() => {
+  // Check if all required fields are filled and have no errors
+  const requiredFields = visibleRedeemFields.value?.filter(field => field.required) || []
+  
+  if (requiredFields.length === 0) return true
+  
+  return requiredFields.every(field => {
+    const value = form.value[field.name]
+    
+    // Handle different field types
+    if (field.type === 'checkbox') {
+      // Checkbox should be an array with at least one item selected
+      if (!(Array.isArray(value) && value.length > 0)) return false
+    } else if (field.type === 'date' || field.type === 'select_button' || field.type === 'radio' || field.type === 'dropdown') {
+      // These should have a value
+      if (!value) return false
+    } else {
+      // For text inputs and other types, check if value exists and is not empty
+      if (!value || String(value).trim() === '') return false
+    }
+    
+    // Check for validation errors using handleError function
+    const error = handleError(
+      field.name,
+      field.required,
+      field?.min,
+      field?.max,
+      field.text_type
+    )
+    
+    return !error
+  })
+})
 
 const getAutocomplete = (item) => {
   if (item.name === 'password') {
@@ -787,9 +823,11 @@ const handleApiError = async (error) => {
 
   const response = error._data?.message
 
-  if (typeof response === 'string') {
-    // Direct string error message from API (e.g. "Sorry, prize is out of stock")
-    apiErrorMessage.value = response
+
+   if (typeof response === 'string') {
+     // Direct string error message from API (e.g. "Sorry, prize is out of stock")
+     apiErrorMessage.value = response.replace(/\\n/g, '\n')
+    console.log(apiErrorMessage.value)
     await nextTick()
     insufficientDialogVisible.value = true
   } else if (response && typeof response === 'object') {
