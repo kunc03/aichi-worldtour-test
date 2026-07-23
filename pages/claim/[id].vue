@@ -131,7 +131,7 @@
           <SolidButton
             :on-click="handleDialog"
             :has-loading="isLoading"
-            label="GO!"
+            :label="$t('toTheNext')"
             :bgColor="step2Data?.button_and_text_color?.background"
             :textColor="step2Data?.button_and_text_color?.color"
           />
@@ -176,7 +176,7 @@
           </p>
 
           <SolidButton
-            :on-click="() => navigateTo('/prize')"
+            :on-click="handleReturnToPrizeList"
             :has-loading="isLoading"
             :label="$t('returnToPrizeList')"
             :bgColor="step2Data?.button_and_text_color?.background"
@@ -239,6 +239,25 @@ const handleDialog = () => {
   const isSuccess = localStorage.getItem('CLAIM_SUCCESS')
   if (isSuccess) {
     navigateTo('/claim/success')
+  }
+}
+
+const handleReturnToPrizeList = () => {
+  const backState = window.history.state?.back || ''
+  const referrer = typeof document !== 'undefined' ? document.referrer : ''
+
+  if (
+    backState.includes('/prize-by-level') ||
+    referrer.includes('/prize-by-level')
+  ) {
+    navigateTo('/prize-by-level')
+  } else if (
+    backState.includes('/prize') ||
+    referrer.includes('/prize')
+  ) {
+    navigateTo('/prize')
+  } else {
+    navigateTo('/prize-by-level')
   }
 }
 

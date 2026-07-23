@@ -647,7 +647,6 @@ const optionsMap = (rawOptions) => {
 }
 
 const updateModel = (field, type, value) => {
-  console.log(`Updating model for field: ${field}, type: ${type}, value:`, value)
   form[field] = value
 
   if (type === 'date') {
