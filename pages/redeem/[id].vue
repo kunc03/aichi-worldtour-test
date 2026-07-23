@@ -440,7 +440,7 @@
       <SolidButton
         :label="isLoading ? $t('loading') : settings?.prize?.step_2?.[type]?.data?.button_text"
         :has-loading="isLoading"
-        :disabled="disableRedeem || isLoading || insufficientDialogVisible"
+        :disabled="disableRedeem || isLoading || !isFormValid || insufficientDialogVisible"
         :bgColor="
           settings?.prize?.step_2?.[type]?.data?.button_and_text_color?.background
         "
