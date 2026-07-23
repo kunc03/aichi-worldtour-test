@@ -121,6 +121,7 @@
                   : false
               "
               :type="item.text_type"
+              :inform="item.text_type === 'password' ? 'passwordMin' : ''"
               :model="form[item.name]"
               :label="item.label"
               :required="item.required"
@@ -575,7 +576,7 @@ const isLoading = ref(false)
 const isErrorMessage = ref(false)
 const isButtonEnabled = ref(false)
 const errorKeyPostCode = ref('')
-const errorPostCodeMessage = computed(() => t(errorKeyPostCode.value))
+const errorPostCodeMessage = computed(() => errorKeyPostCode.value ? t(errorKeyPostCode.value) : '')
 const emailErrorKey = ref('')
 const errorEmailMessage = computed(
   () => emailErrorKey.value && t(emailErrorKey.value)
@@ -646,6 +647,7 @@ const optionsMap = (rawOptions) => {
 }
 
 const updateModel = (field, type, value) => {
+  console.log(`Updating model for field: ${field}, type: ${type}, value:`, value)
   form[field] = value
 
   if (type === 'date') {
