@@ -1,6 +1,6 @@
 <template>
-  <div class="flex flex-col gap-2 mb-2">
-    <div class="w-full p-1 bg-exd-gray-44" v-if="title != null">
+  <div v-if="title || body" class="flex flex-col gap-2 mb-2">
+    <div class="w-full p-1 bg-exd-gray-44" v-if="title">
       <Skeleton v-if="isFetching" width="5rem" class="!h-5 rounded-full"></Skeleton>
       <p v-else class="font-bold text-white text-exd-1220">{{ title }}</p>
     </div>

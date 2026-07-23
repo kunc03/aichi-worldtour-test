@@ -336,7 +336,7 @@ const fetchingPrizeData = async () => {
     sessionStorage.setItem('type', data?.type)
     checkPoint(data.point)
     if (data.lat !== null && data.long !== null) {
-      initializeMap(data.lat, data.long)
+      await initializeMap(data.lat, data.long)
     }
     popupType.value = data.type
     disableRedeem.value = prizeDetailData.value.redeemable == false;
@@ -385,6 +385,10 @@ const openMapC = () => {
 }
 
 const initializeMap = async (lat, long) => {
+  await nextTick()
+  const mapElement = document.getElementById('map')
+  if (!mapElement) return
+
   const mapOptions = {
     center: { lat: lat, lng: long },
     zoom: 17,
@@ -397,7 +401,6 @@ const initializeMap = async (lat, long) => {
     streetViewControl: false, // Disables street view control
     fullscreenControl: false, // Disables fullscreen control
   }
-  const mapElement = document.getElementById('map')
   const map = new google.maps.Map(mapElement, mapOptions)
 
   new google.maps.Marker({
@@ -492,7 +495,7 @@ onMounted(async () => {
 watch(LOCALE, async (val) => {
   const map = document.getElementById('map')
 
-  if (map.parentNode) {
+  if (map && map.parentNode) {
     map.parentNode.removeChild(map)
     const div = document.createElement('div')
     const parentMap = document.getElementById('parentMap')
@@ -509,7 +512,7 @@ watch(LOCALE, async (val) => {
   let long = prizeDetailData.value.long
 
   if (lat != undefined && long != undefined) {
-    initializeMap(lat, long)
+    await initializeMap(lat, long)
   }
 })
 </script>

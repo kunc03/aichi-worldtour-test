@@ -2,7 +2,8 @@
   <div
     :class="[
       props.variant === 'without-background' ? 'bg-transparent' : '',
-      'h-full flex justify-center items-center p-2 character-card-wrapper',
+      'h-full flex justify-center items-center character-card-wrapper',
+      roundedClass
     ]"
     :style="variantStyle"
   >
@@ -73,6 +74,10 @@ const props = defineProps({
     type: String,
     default: '#FFF6E8',
   },
+  hasRounded: {
+    type: Boolean,
+    default: false,
+  },
   isDisabled: Boolean,
 })
 
@@ -85,6 +90,10 @@ const variantStyle = computed(() => {
 const handleImageError = (e) => {
   e.target.src = notImage
 }
+
+const roundedClass = computed(() => {
+  return props.hasRounded ? 'rounded-xl' : 'rounded-none'
+})
 </script>
 
 <style scoped>

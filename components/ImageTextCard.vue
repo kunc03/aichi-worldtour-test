@@ -4,7 +4,7 @@
       v-if="!isFetching"
       :class="[
         roundedClass,
-        'bg-white w-full p-3 inline-flex gap-2 border-b border-b-exd-light-grey relative',
+        'bg-white w-full inline-flex items-center p-3 border-b border-b-exd-light-grey relative gap-3',
         isDisabled ? 'cursor-default' : 'cursor-pointer',
       ]"
       @click="handleClick"
@@ -15,7 +15,7 @@
       <slot name="text"></slot>
       <div
         v-if="!history"
-        class="!absolute !right-3 !top-1/2 !transform !-translate-y-1/2"
+        class="!absolute !right-3.5 !top-1/2 !transform !-translate-y-1/2"
       >
         <img
           :src="arrow"
@@ -35,7 +35,7 @@
       v-else
       :class="[
         roundedClass,
-        'bg-white p-3 inline-flex gap-2 border-b border-b-exd-light-grey w-100 relative',
+        'bg-white inline-flex gap-2 border-b border-b-exd-light-grey w-100 relative',
       ]"
     >
       <div class="w-20 h-16">

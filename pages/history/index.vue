@@ -8,7 +8,7 @@
         {{ historyData?.page_title }}
       </p>
     </HeaderBar>
-    <div class="flex flex-col gap-2 px-8 pt-20 pb-0 bg-center">
+    <div class="flex flex-col gap-2 px-8 pb-0 bg-center pt-28">
       <div
         class="inline-flex items-end justify-between w-full"
         :style="{ color: settings?.global?.text_colors?.tertiary }"
