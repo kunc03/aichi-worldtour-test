@@ -17,16 +17,12 @@
         </div>
         <div class="flex" :class="showLocation ? 'items-center gap-3' : 'items-start flex-col'">
           <img v-if="showLocation" :src="pinIcon" alt="pin icon" class="w-6 h-6" />
-          <!-- <div v-if="!showLocation" class="w-6 h-6"/> -->
           <div class="flex flex-col gap-1">
-            <!-- <p v-if="!showRarity" class="font-medium text-exd-gray-scorpion sm:text-exd-1320 text-[2.708vw] line-clamp-2">
-              {{ data.title }}
-            </p> -->
             <p v-if="showLocation" class="pr-2 text-exd-gray-scorpion text-[2.292vw] sm:text-[11px] line-clamp-2">
               {{ data.location }}
             </p>
             <p class="flex gap-5 truncate text-exd-gray-scorpion text-[2.292vw] sm:text-[11px] line-clamp-2">
-              <span v-if="showDate">{{ data.date }}</span> <span v-if="showPoint">{{ data.point }}pt</span>
+              <span v-if="showDate">{{ data.date }}</span> <span v-if="showPoint">{{ data.point }}z</span>
             </p>
           </div>
         </div>

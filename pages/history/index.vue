@@ -8,8 +8,7 @@
         {{ historyData?.page_title }}
       </p>
     </HeaderBar>
-    <div class="flex flex-col gap-3 px-8 bg-center pt-28"
-    >
+    <div class="flex flex-col gap-2 px-8 pt-20 pb-0 bg-center">
       <div
         class="inline-flex items-end justify-between w-full"
         :style="{ color: settings?.global?.text_colors?.tertiary }"
@@ -22,13 +21,14 @@
           >/{{ String(master_count).padStart(3, '0') }}
         </p>
       </div>
+
       <template v-if="isFetching">
         <PagesHistoryCard v-for="n in 3" :key="n" :is-fetching="true" />
       </template>
       <template v-else>
         <PagesHistoryCard
           v-for="(history, index) in histories"
-          :key="index"
+          :key="history.id || index"
           :data="history"
           :is-fetching="isFetching"
           :showImage="historyData?.show_hide_character_collection?.show_character_image"
@@ -42,29 +42,41 @@
       </template>
 
       <div
-        v-if="!isFetching && lastPage > 1"
-        class="flex items-center justify-between p-3 bg-white border-t border-surface-200"
+        v-if="lastPage > 1"
+        class="relative flex items-center justify-between px-5 py-3 bg-white shadow-lg rounded-xl pagination-bar"
       >
         <button
-          class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="pagination-btn"
           :disabled="page <= 1"
           aria-label="Previous page"
           @click="handlePrevPage"
         >
-          <IconsArrow class="w-7 h-7" />
+          <IconsArrow class="w-4 h-4" color="#ffffff" />
         </button>
 
-        <p class="font-semibold text-exd-gray-scorpion text-[12px]">
-          {{ historyFrom }}-{{ historyTo }} / {{ total }}
-        </p>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-exd-gray-scorpion pagination-info">
+            <span class="pagination-current">{{ page }}</span>
+            <span class="pagination-sep">/</span>
+            <span class="pagination-total">{{ lastPage }}</span>
+          </span>
+          <div class="flex gap-1.5">
+            <span
+              v-for="dot in lastPage"
+              :key="dot"
+              class="pagination-dot"
+              :class="{ active: dot === page }"
+            />
+          </div>
+        </div>
 
         <button
-          class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="pagination-btn"
           :disabled="page >= lastPage"
           aria-label="Next page"
           @click="handleNextPage"
         >
-          <IconsArrow class="rotate-180 w-7 h-7" />
+          <IconsArrow class="w-4 h-4 rotate-180" color="#ffffff" />
         </button>
       </div>
     </div>
@@ -81,6 +93,7 @@ const histories = ref([])
 const character_count = ref(0)
 const master_count = ref(0)
 const isFetching = ref(false)
+const isPaginationLoading = ref(false)
 const settings = useState('settings')
 
 const historyData = settings.value?.character_collection || {}
@@ -100,9 +113,14 @@ const historyTo = computed(() => {
   return Math.min(page.value * perPage.value, total.value)
 })
 
-const fetchingHistoryData = async (p = page.value) => {
+const fetchingHistoryData = async (p = page.value, isInitial = false) => {
   try {
-    isFetching.value = true
+    if (isInitial) {
+      isFetching.value = true
+    } else {
+      isPaginationLoading.value = true
+    }
+
     const data = await useFetchApi('GET', 'history', {
       params: { page: p, per_page: perPage.value },
     })
@@ -118,22 +136,127 @@ const fetchingHistoryData = async (p = page.value) => {
     console.log(error)
   } finally {
     isFetching.value = false
+    isPaginationLoading.value = false
+  }
+}
+
+const showScrollTop = ref(false)
+
+const scrollToTop = () => {
+  const scrollContainer = document.querySelector('section.overflow-y-auto')
+  if (scrollContainer) {
+    scrollContainer.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    })
+  }
+}
+
+const handleScroll = () => {
+  const scrollContainer = document.querySelector('section.overflow-y-auto')
+  if (scrollContainer) {
+    showScrollTop.value = scrollContainer.scrollTop > 200
   }
 }
 
 const handlePrevPage = async () => {
   if (page.value <= 1) return
   page.value -= 1
+  // scrollToTop()
   await fetchingHistoryData(page.value)
 }
 
 const handleNextPage = async () => {
   if (page.value >= lastPage.value) return
   page.value += 1
+  // scrollToTop()
   await fetchingHistoryData(page.value)
 }
 
 onMounted(() => {
-  fetchingHistoryData(1)
+  fetchingHistoryData(1, true)
+  const scrollContainer = document.querySelector('section.overflow-y-auto')
+  if (scrollContainer) {
+    scrollContainer.addEventListener('scroll', handleScroll)
+  }
+})
+
+onBeforeUnmount(() => {
+  const scrollContainer = document.querySelector('section.overflow-y-auto')
+  if (scrollContainer) {
+    scrollContainer.removeEventListener('scroll', handleScroll)
+  }
 })
 </script>
+
+<style scoped>
+/* ── Pagination bar ── */
+
+/* ── Buttons ── */
+.pagination-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background-color: hsla(var(--gray-44));
+  color: #fff;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+.pagination-btn:hover:not(:disabled) {
+  background-color: hsla(0, 0%, 38%);
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.pagination-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Page info ── */
+.pagination-info {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.pagination-current {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: hsla(0, 0%, 38%);
+  min-width: 1.5rem;
+  text-align: center;
+}
+.pagination-sep {
+  font-size: 0.75rem;
+  color: hsla(0, 0%, 60%);
+  margin: 0 1px;
+}
+.pagination-total {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsla(0, 0%, 60%);
+}
+
+/* ── Dots ── */
+.pagination-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #d1d5db;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: default;
+}
+.pagination-dot.active {
+  width: 18px;
+  background-color: hsla(0, 0%, 38%);
+  border-radius: 999px;
+}
+</style>
