@@ -72,7 +72,7 @@
                 color: settings?.global?.text_colors?.secondary,
               }"
             >
-              {{ $t('redemptionDate') }}：{{ redemptionDate }}
+              {{ prize_type === 'zenny' ? $t('zennyRedemptionDate') : $t('redemptionDate') }}：{{ redemptionDate }}
             </p>
           </div>
         </div>
@@ -99,6 +99,10 @@ const props = defineProps({
   currentPoint: {
     type: [Number, String],
     default: 0,
+  },
+  prize_type: {
+    type: String,
+    default: '',
   },
 })
 
