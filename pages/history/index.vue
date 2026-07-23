@@ -1,70 +1,72 @@
 <template>
-  <HeaderBar hasBack>
-    <p
-      style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
-      class="text-exd-gray-scorpion font-bold text-exd-1824.52"
-    >
-      {{ historyData?.page_title }}
-    </p>
-  </HeaderBar>
-  <div class="flex flex-col gap-3 px-8 bg-center pt-28"
-  >
-    <div
-      class="inline-flex items-end justify-between w-full"
-      :style="{ color: settings?.global?.text_colors?.tertiary }"
-    >
-      <p class="font-bold text-exd-1424">{{ $t('characterCatalog') }}</p>
-      <p class="font-bold leading-tight text-exd-1424">
-        <span class="text-exd-2238">{{
-          String(character_count).padStart(3, '0')
-        }}</span
-        >/{{ String(master_count).padStart(3, '0') }}
-      </p>
-    </div>
-    <template v-if="isFetching">
-      <PagesHistoryCard v-for="n in 3" :key="n" :is-fetching="true" />
-    </template>
-    <template v-else>
-      <PagesHistoryCard
-        v-for="(history, index) in histories"
-        :key="index"
-        :data="history"
-        :is-fetching="isFetching"
-        :showImage="historyData?.show_hide_character_collection?.show_character_image"
-        :showTitle="historyData?.show_hide_character_collection?.show_character_title"
-        :showDate="historyData?.show_hide_character_collection?.show_character_date"
-        :showLocation="historyData?.show_hide_character_collection?.show_location"
-        :showPoint="historyData?.show_hide_character_collection?.show_point"
-        :showRarity="historyData?.show_hide_character_collection?.show_character_rarity"
-        :bgColor="historyData?.image_background_color"
-      />
-    </template>
-
-    <div
-      v-if="!isFetching && lastPage > 1"
-      class="flex items-center justify-between p-3 bg-white border-t border-surface-200"
-    >
-      <button
-        class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
-        :disabled="page <= 1"
-        aria-label="Previous page"
-        @click="handlePrevPage"
+  <div>
+    <HeaderBar hasBack>
+      <p
+        style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
+        class="text-exd-gray-scorpion font-bold text-exd-1824.52"
       >
-        <IconsArrow class="w-7 h-7" />
-      </button>
-
-      <p class="font-semibold text-exd-gray-scorpion text-[12px]">
-        {{ historyFrom }}-{{ historyTo }} / {{ total }}
+        {{ historyData?.page_title }}
       </p>
-
-      <button
-        class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
-        :disabled="page >= lastPage"
-        aria-label="Next page"
-        @click="handleNextPage"
+    </HeaderBar>
+    <div class="flex flex-col gap-3 px-8 bg-center pt-28"
+    >
+      <div
+        class="inline-flex items-end justify-between w-full"
+        :style="{ color: settings?.global?.text_colors?.tertiary }"
       >
-        <IconsArrow class="w-7 h-7 rotate-180" />
-      </button>
+        <p class="font-bold text-exd-1424">{{ $t('characterCatalog') }}</p>
+        <p class="font-bold leading-tight text-exd-1424">
+          <span class="text-exd-2238">{{
+            String(character_count).padStart(3, '0')
+          }}</span
+          >/{{ String(master_count).padStart(3, '0') }}
+        </p>
+      </div>
+      <template v-if="isFetching">
+        <PagesHistoryCard v-for="n in 3" :key="n" :is-fetching="true" />
+      </template>
+      <template v-else>
+        <PagesHistoryCard
+          v-for="(history, index) in histories"
+          :key="index"
+          :data="history"
+          :is-fetching="isFetching"
+          :showImage="historyData?.show_hide_character_collection?.show_character_image"
+          :showTitle="historyData?.show_hide_character_collection?.show_character_title"
+          :showDate="historyData?.show_hide_character_collection?.show_character_date"
+          :showLocation="historyData?.show_hide_character_collection?.show_location"
+          :showPoint="historyData?.show_hide_character_collection?.show_point"
+          :showRarity="historyData?.show_hide_character_collection?.show_character_rarity"
+          :bgColor="historyData?.image_background_color"
+        />
+      </template>
+
+      <div
+        v-if="!isFetching && lastPage > 1"
+        class="flex items-center justify-between p-3 bg-white border-t border-surface-200"
+      >
+        <button
+          class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="page <= 1"
+          aria-label="Previous page"
+          @click="handlePrevPage"
+        >
+          <IconsArrow class="w-7 h-7" />
+        </button>
+
+        <p class="font-semibold text-exd-gray-scorpion text-[12px]">
+          {{ historyFrom }}-{{ historyTo }} / {{ total }}
+        </p>
+
+        <button
+          class="flex items-center justify-center w-10 h-10 text-white rounded-md bg-exd-gray-44 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="page >= lastPage"
+          aria-label="Next page"
+          @click="handleNextPage"
+        >
+          <IconsArrow class="rotate-180 w-7 h-7" />
+        </button>
+      </div>
     </div>
   </div>
 </template>
