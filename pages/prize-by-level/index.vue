@@ -1,23 +1,24 @@
 <template>
-  <HeaderBar hasBack>
-    <p
-      style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
-      class="text-exd-gray-scorpion font-bold text-exd-1824.52"
-    >
-      {{ settings?.prize?.step_1?.page_title }}
-    </p>
-  </HeaderBar>
-
-  <div
-    ref="prizeCards"
-    class="relative flex flex-col w-full h-full bg-center bg-no-repeat bg-cover scroll-container"
-  >
-    <div class="flex flex-col sm:mt-[30%] mt-[36%] items-center"></div>
+  <div>
+    <HeaderBar hasBack>
+      <p
+        style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
+        class="text-exd-gray-scorpion font-bold text-exd-1824.52"
+      >
+        {{ settings?.prize?.step_1?.page_title }}
+      </p>
+    </HeaderBar>
 
     <div
-      class="relative flex flex-col gap-3 px-10"
-      :class="isFetchingRedeems || redeems.length > 0 ? 'mb-10' : 'sm:mb-[23%] mb-[28%]'"
+      ref="prizeCards"
+      class="relative flex flex-col w-full h-full bg-center bg-no-repeat bg-cover scroll-container"
     >
+      <div class="flex flex-col sm:mt-[30%] mt-[36%] items-center"></div>
+
+      <div
+        class="relative flex flex-col gap-3 px-10"
+        :class="isFetchingRedeems || redeems.length > 0 ? 'mb-10' : 'sm:mb-[23%] mb-[28%]'"
+      >
       <template v-if="isFetchingPrizes">
         <div
           v-for="n in 3"
@@ -66,13 +67,13 @@
           base-path="/prize-by-level"
         />
       </template>
-    </div>
+      </div>
 
-    <div
-      v-if="isFetchingRedeems || redeems.length > 0"
-      ref="prizeHistory"
-      class="relative flex flex-col px-10 sm:mb-[23%] mb-[28%]"
-    >
+      <div
+        v-if="isFetchingRedeems || redeems.length > 0"
+        ref="prizeHistory"
+        class="relative flex flex-col px-10 sm:mb-[23%] mb-[28%]"
+      >
       <div class="px-2 py-1 text-white bg-exd-gray-44">
         <template v-if="isFetchingRedeems">
           <Skeleton width="8rem" height="1.25rem"></Skeleton>
@@ -135,11 +136,11 @@
           <IconsArrow class="rotate-180 w-7 h-7" />
         </button>
       </div>
+      </div>
     </div>
-  </div>
 
-  <div class="absolute bottom-[15%] right-0 flex flex-col items-end">
-    <div class="menu-item" @click="handleScrollUp">
+    <div class="absolute bottom-[15%] right-0 flex flex-col items-end">
+      <div class="menu-item" @click="handleScrollUp">
       <div class="flex items-center gap-2 btn-click">
         <img
           src="~/assets/images/arrow-skip.svg"
@@ -152,19 +153,20 @@
           {{ $t('listOfPrizes') }}
         </p>
       </div>
-    </div>
-    <div v-if="isFetchingRedeems || redeems.length > 0" class="menu-item" @click="handleScrollDown">
-      <div class="flex items-center gap-2 btn-click">
-        <p :class="{ 'reverse-mode': $i18n.locale === 'en' }">
-          {{ $t('exchangeHistory') }}
-        </p>
-        <img
-          src="~/assets/images/arrow-skip.svg"
-          width="13"
-          height="13"
-          alt=""
-          class="rotate-90"
-        />
+      </div>
+      <div v-if="isFetchingRedeems || redeems.length > 0" class="menu-item" @click="handleScrollDown">
+        <div class="flex items-center gap-2 btn-click">
+          <p :class="{ 'reverse-mode': $i18n.locale === 'en' }">
+            {{ $t('exchangeHistory') }}
+          </p>
+          <img
+            src="~/assets/images/arrow-skip.svg"
+            width="13"
+            height="13"
+            alt=""
+            class="rotate-90"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -294,17 +296,14 @@ const dataArrays = (data) => {
 
 const handleScrollUp = () => {
   if (prizeCards.value) {
-    prizeCards.value.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    prizeCards.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 }
 
 const handleScrollDown = () => {
   if (prizeHistory.value) {
-    prizeHistory.value.style.paddingTop = '135px'
-    prizeHistory.value.style.marginTop = '-135px'
+    prizeHistory.value.style.paddingTop = '130px'
+    prizeHistory.value.style.marginTop = '-130px'
 
     prizeHistory.value.scrollIntoView({ behavior: 'smooth' })
 

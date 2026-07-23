@@ -44,6 +44,13 @@
               </template>
             </i18n-t>
 
+            <span
+              v-if="level"
+              class="inline-flex items-center px-2 py-1 text-xs font-bold text-white rounded-full bg-exd-gray-44"
+            >
+              Lv{{ level }}
+            </span>
+
             <p
               v-if="
                 settings?.prize?.step_1?.has_been_redeemed?.show_prize_title
@@ -109,6 +116,7 @@ const settings = useState('settings')
 const name = ref('')
 const image = ref('')
 const id = ref('')
+const level = ref('')
 const startedAt = ref('')
 const expiredAt = ref('')
 const redemptionDate = ref('')
@@ -121,6 +129,7 @@ onMounted(() => {
     props.body.type == 'external_prize' ? props.body.external_prize : props.body
   name.value = data.name
   image.value = data.image
+  level.value = data.level || props.body.required_level || data.required_level
   id.value = data.id
   startedAt.value = props.body.started_at
   expiredAt.value = props.body.expired_at
