@@ -16,7 +16,7 @@
           }"
         />
         <div
-          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-1 flex flex-col items-center justify-center select-none text-white"
+          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-3 flex flex-col items-center justify-center select-none text-white"
           :style="{
             color:
               settings.user_dashboard?.footers?.point_background_color?.color,
