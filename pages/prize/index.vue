@@ -47,7 +47,7 @@
 
       <template v-else>
         <PagesPrizeCard
-          v-for="prize in prizes.data"
+          v-for="prize in sortedPrizes"
           :key="prize.slug"
           :keyBody="prize.title"
           :body="prize.prizes"
@@ -78,7 +78,7 @@
         </template>
         <template v-else>
           <p class="font-semibold md:text-[15px] sm:text-[14px] text-[13px]">
-            {{ $t('exchangeHistory') }}
+            {{ $t('exchangeZennyHistory') }}
           </p>
         </template>
       </div>
@@ -105,6 +105,7 @@
           :body="redeem"
           :currentPoint="store.point"
           :is-fetching="isFetchingRedeems"
+          prize_type="zenny"
         />
       </template>
 
@@ -131,7 +132,7 @@
           aria-label="Next page"
           @click="handleNextRedeemPage"
         >
-          <IconsArrow class="w-7 h-7 rotate-180" />
+          <IconsArrow class="rotate-180 w-7 h-7" />
         </button>
       </div>
     </div>
@@ -155,7 +156,7 @@
     <div v-if="isFetchingRedeems || redeems.length > 0" class="menu-item" @click="handleScrollDown">
       <div class="flex items-center gap-2 btn-click">
         <p :class="{ 'reverse-mode': $i18n.locale === 'en' }">
-          {{ $t('exchangeHistory') }}
+          {{ $t('exchangeZennyHistory') }}
         </p>
         <img
           src="~/assets/images/arrow-skip.svg"
@@ -204,6 +205,37 @@ const redeemFrom = computed(() => {
 const redeemTo = computed(() => {
   if (!redeemTotal.value) return 0
   return Math.min(redeemPage.value * redeemPerPage.value, redeemTotal.value)
+})
+
+const sortedPrizes = computed(() => {
+  if (!prizes.value?.data) return []
+
+  const list = Array.isArray(prizes.value.data)
+    ? [...prizes.value.data]
+    : Object.values(prizes.value.data)
+
+  const rankMap = {
+    S: 1,
+    Ｓ: 1,
+    A: 2,
+    Ａ: 2,
+    B: 3,
+    Ｂ: 3,
+    C: 4,
+    Ｃ: 4,
+  }
+
+  const getRank = (title) => {
+    if (!title) return 999
+    const match = title.match(/(?:^|[^a-zA-Z])([SABCＳＡＢＣ])(?:賞|[^a-zA-Z]|$)/i)
+    if (match) {
+      const letter = match[1].toUpperCase()
+      return rankMap[letter] || 999
+    }
+    return 999
+  }
+
+  return list.sort((a, b) => getRank(a.title) - getRank(b.title))
 })
 
 const fetchingPrizesData = async () => {
