@@ -93,6 +93,7 @@ export default defineNuxtConfig({
       API_URL: process.env.API_URL,
       GOOGLE_API: process.env.GOOGLE_API,
       APP_NAME: process.env.APP_NAME,
+      APP_URL: process.env.APP_URL,
       META_TITLE: process.env.META_TITLE,
       META_DESCRIPTION: process.env.META_DESCRIPTION,
       META_IMAGE: process.env.META_IMAGE,

@@ -51,7 +51,7 @@
           </template>
         </div>
       </div>
-      <div class="flex flex-col gap-2 p-5">
+      <div class="relative z-[20] flex flex-col gap-2 p-5 bg-white rounded-b-lg">
         <div class="inline-flex items-center justify-between w-full gap-5 mb-2">
           <Skeleton
             v-if="isFetching"
@@ -117,6 +117,7 @@
         />
 
         <div
+          v-if="star1 || star2 || star3"
           class="flex flex-col gap-2 py-4 text-exd-gray-scorpion text-exd-1218"
         >
           <div class="w-full">
@@ -217,7 +218,7 @@
 
           <!-- Custom Pagination below Swiper for better contrast and layout -->
           <div
-            v-if="bannerList.length > 1"
+            v-if="bannerList && bannerList.length > 1"
             class="flex justify-center gap-1.5 mt-2.5"
           >
             <span
@@ -387,7 +388,9 @@ const historyData = settings.value?.character_collection || {}
 const socialMediaLinks = ref([])
 
 const openLink = (url) => {
-  window.open(url, '_blank')
+  if (!url) return
+  const targetUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`
+  window.open(targetUrl, '_blank')
 }
 
 const loadGoogleMaps = () => {
@@ -555,11 +558,27 @@ const generateUrlToShare = () => {
   const formatQuote = stripHtml(quote.value)
 
   try {
-    const characterId = historyDetailData.value?.character_id || 'unknown'
-    const locationId = historyDetailData.value?.location_id || 'unknown'
-    const baseUrl = url || window.location.origin
+    const characterId =
+      historyDetailData.value?.character_id ??
+      historyDetailData.value?.id ??
+      'unknown'
+    const locationId =
+      historyDetailData.value?.location_id ??
+      historyDetailData.value?.spot_id ??
+      historyDetailData.value?.store_id ??
+      'unknown'
 
-    const shareUrl = `${baseUrl}/share/${characterId}/${locationId}`
+    // Priority: APP_URL (URL Nuxt app ini) > window.location.origin > META_URL (URL Landing Page)
+    // APP_URL harus diisi dengan URL publik dari Nuxt app ini sendiri di file .env
+    const rawDomain = url
+
+    let domain = rawDomain?.trim() || ''
+    if (domain && !/^https?:\/\//i.test(domain)) {
+      domain = `https://${domain}`
+    }
+    domain = domain.replace(/\/+$/, '')
+
+    const shareUrl = `${domain}/share/${characterId}/${locationId}`
 
     return {
       url: shareUrl,
@@ -576,15 +595,15 @@ const generateUrlToShare = () => {
 
 const shareToFacebook = () => {
   try {
-    const { url } = generateUrlToShare()
-    if (!url) return console.warn('No URL to share')
 
-    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      url
-    )}`
+    const { url } = generateUrlToShare()
+
+    if (!url) return console.warn('[FB Share] No URL to share')
+
+    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
     window.open(shareUrl, '_blank')
   } catch (error) {
-    console.error('Error sharing to Facebook:', error)
+    console.error('[FB Share] Error:', error)
   }
 }
 
