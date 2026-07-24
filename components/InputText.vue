@@ -58,8 +58,7 @@
         :disabled="disabled"
         :autocomplete="autocomplete"
         :class="[
-          'grow w-full bg-gray-100 focus:!border-none focus:!outline-none selection:!rounded-none rounded-none selection:!bg-gray-300 !border-none font-normal',
-          disabled && '!text-gray-400',
+          'grow w-full bg-gray-100 focus:!border-none focus:!outline-none selection:!rounded-none rounded-none selection:!bg-gray-300 !border-none font-normal text-exd-gray-scorpion',
         ]"
       />
 
@@ -332,5 +331,10 @@ watch(
 <style scoped>
 ::v-deep(.p-inputtext) {
   box-shadow: none !important;
+}
+::v-deep(.p-inputtext:disabled) {
+  opacity: 1 !important;
+  color: hsla(var(--gray-scorpion)) !important;
+  -webkit-text-fill-color: hsla(var(--gray-scorpion)) !important;
 }
 </style>
