@@ -1,25 +1,36 @@
 <template>
   <div class="flex flex-col w-full">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between max-w-full gap-2">
+      <!-- Label wrapper diberi flex-1 & min-w-0 agar fleksibel & bisa mengecil jika terdesak -->
       <label
-        :for="`label-${label}`"
-        :class="`text-exd-gray-scorpion text-exd-1424 block py-0 ${
-          bold && 'font-bold'
-        }`"
         v-if="label !== ''"
-        >{{ label }}
-        <span
-          v-if="required"
-          class="inline-block text-exd-0910 px-1 py-[2px] rounded-sm ml-2 align-middle"
-          :style="{ backgroundColor: bgColor, color: 'var(--primary)' }"
-          >{{ $t('required') }}</span
-        >
+        :for="`label-${label}`"
+        :class="[
+          'inline-flex flex-wrap items-center gap-1.5 min-w-0 flex-1 py-0 text-exd-gray-scorpion text-exd-1424',
+          bold && 'font-bold'
+        ]"
+      >
+        <!-- Span teks label diberi truncate/break agar tidak overflow -->
+        <span>
+          {{ label }}
+        
+          <span
+            v-if="required"
+            class="inline-flex items-center text-exd-0910 px-1 py-[2px] rounded-sm shrink-0 whitespace-nowrap"
+            :style="{ backgroundColor: bgColor, color: 'var(--primary)' }"
+          >
+            {{ $t('required') }}
+          </span>
+        </span>
       </label>
+
+      <!-- Inform diberi shrink-0 (agar selalu muat penuh) atau max-w untuk membatasi porsinya -->
       <span
         v-if="inform !== ''"
-        class="truncate max-w-56 text-exd-1220 text-exd-gray-scorpion"
-        >{{ $t(inform) }}</span
+        class="text-right text-exd-1220 text-exd-gray-scorpion shrink-0 max-w-[50%] truncate"
       >
+        {{ $t(inform) }}
+      </span>
     </div>
     <div
       :class="[
