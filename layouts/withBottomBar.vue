@@ -1,7 +1,12 @@
 <template>
   <main
-    class="relative flex flex-col w-full h-full max-w-md mx-auto overflow-hidden bg-center bg-no-repeat bg-cover"
-    :style="{ background }"
+    class="relative flex flex-col w-full h-full min-h-dvh max-w-md mx-auto overflow-hidden bg-center bg-no-repeat bg-cover"
+    :style="{
+      background,
+      backgroundSize: '100% 100%',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    }"
   >
     <HeaderBar :hasBack="hasBack">
       <p
@@ -14,7 +19,7 @@
 
     <slot name="header"></slot>
 
-    <section class="min-h-dvh max-h-[calc(100dvh-30px)] overflow-y-auto overflow-x-hidden pb-28">
+    <section class="grow max-h-[calc(100dvh-30px)] overflow-y-auto overflow-x-hidden pb-20">
       <slot />
     </section>
     <BottomBar />
