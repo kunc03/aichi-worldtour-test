@@ -195,13 +195,15 @@ onUnmounted(() => {
 <template>
   <div
     v-if="loading"
-    class="w-full max-w-md mx-auto h-dvh h-screen overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center flex flex-col fixed top-0 bottom-0 left-0 right-0 z-[2000]"
+    class="w-full max-w-md mx-auto h-screen h-[100dvh] overflow-hidden flex flex-col fixed inset-0 z-[2000]"
     :style="{
       background:
         gacha.loading_screen.background.type === 'image'
-          ? `url(${gacha.loading_screen.background.value})`
+          ? `url(${gacha.loading_screen.background.value}) center / 100% 100% no-repeat`
           : gacha.loading_screen.background.value,
-      backgroundSize: '100% 100%',
+      'background-size': '100% 100% !important',
+      'background-position': 'center !important',
+      'background-repeat': 'no-repeat !important',
     }"
   > 
   <div

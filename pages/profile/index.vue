@@ -603,7 +603,14 @@ const visibleRegisterFields = computed(() =>
         ...fieldData,
       }
     })
-    .filter((field) => field.show)
+    .filter(
+      (field) =>
+        field.show &&
+        field.name !== 'password' &&
+        field.name !== 'password_confirmation' &&
+        field.name !== 'confPassword' &&
+        field.text_type !== 'password'
+    )
 )
 
 const getTerms = async () => {
@@ -823,7 +830,7 @@ const populateForm = (data) => {
 
   Object.entries(data.register_fields).forEach(([key, value]) => {
     if (key in form) {
-      form[key] = value
+      form[key] = value ?? ''
     }
   })
 }
@@ -938,7 +945,9 @@ const buildPayload = () => {
     if (key === 'checked') continue
 
     const isAddressField = ['prefecture', 'municipality', 'city', 'area'].includes(key)
-    if (visibleNames.has(key) || (isAddressField && isPostalCodeFilled)) {
+    const isVisible = visibleNames.has(key) || (isAddressField && isPostalCodeFilled)
+
+    if (isVisible && form[key] !== null && form[key] !== undefined && form[key] !== '') {
       payload[key] = form[key]
     }
   }
