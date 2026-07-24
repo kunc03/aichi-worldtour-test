@@ -195,7 +195,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="loading"
-    class="w-full max-w-md mx-auto h-screen overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center flex flex-col fixed top-0 left-0 right-0 z-[2000]"
+    class="w-full max-w-md mx-auto h-dvh h-screen overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center flex flex-col fixed top-0 bottom-0 left-0 right-0 z-[2000]"
     :style="{
       background:
         gacha.loading_screen.background.type === 'image'
