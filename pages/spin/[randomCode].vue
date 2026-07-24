@@ -11,16 +11,7 @@
         settings?.flow?.screens?.show_before_gacha_screen ||
         isSplashComplete)
     "
-    class="relative flex flex-col grow h-screen overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center"
-    :style="{
-      background:
-        gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
-          ?.type === 'image'
-          ? `url(${gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background?.value})`
-          : gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
-              ?.value,
-      backgroundSize: '100% 100%',
-    }"
+    class="flex flex-col grow h-screen overflow-hidden"
   >
     <HeaderBar
       withLogo
@@ -29,10 +20,19 @@
     />
 
     <div
-      class="relative flex flex-col grow h-full overflow-hidden"
+      class="relative flex flex-col grow mt-[75px] h-[calc(100vh-75px)] overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center"
+      :style="{
+        background:
+          gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
+            ?.type === 'image'
+            ? `url(${gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background?.value})`
+            : gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
+                ?.value,
+        backgroundSize: '100% 100%',
+      }"
     >
       <div 
-        class="flex w-full min-h-0 shrink-0 mt-[80px]" 
+        class="flex w-full min-h-0 shrink-0 mt-2" 
         :class="{ 'justify-start': titleImagePosition === 'left', 'justify-center': titleImagePosition === 'center', 'justify-end': titleImagePosition === 'right' }"
       >
         <img
