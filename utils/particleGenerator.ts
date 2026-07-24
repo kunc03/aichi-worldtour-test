@@ -64,6 +64,11 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
         }
       }
 
+      // Avoid placing inside particles over the character artwork area (center: x 20%-80%, y 10%-90%)
+      if (!isOutside && x >= 20 && x <= 80 && y >= 10 && y <= 90) {
+        collision = true
+      }
+
       if (!collision) {
         let duration = 0.8 + seededRand(id * 29 + 1) * 1.2
         const delay = seededRand(id * 31 + 1) * 1.5
@@ -322,8 +327,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'large',
       22 + seededRand(i * 211 + 1) * 12,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, largeCount, 33, 0.15)
-        return getStratifiedSquareCoords(i, largeCount, 31, 0.05)
+        if (isSnow) return getStratifiedSquareCoords(i, largeCount, 44, 0.01)
+        return getStratifiedSquareCoords(i, largeCount, 44, 0.00)
       },
       largeDist
     )
@@ -337,8 +342,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'medium',
       12 + seededRand(i * 223 + 1) * 10,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, mediumCount, 33, 0.15)
-        return getStratifiedSquareCoords(i, mediumCount, 32, 0.05)
+        if (isSnow) return getStratifiedSquareCoords(i, mediumCount, 44, 0.01)
+        return getStratifiedSquareCoords(i, mediumCount, 44, 0.00)
       },
       mediumDist
     )
@@ -352,8 +357,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'tiny',
       4 + seededRand(i * 227 + 1) * 6,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, tinyCount, 33, 0.15)
-        return getStratifiedSquareCoords(i, tinyCount, 33, 0.05)
+        if (isSnow) return getStratifiedSquareCoords(i, tinyCount, 44, 0.01)
+        return getStratifiedSquareCoords(i, tinyCount, 44, 0.00)
       },
       tinyDist
     )
@@ -370,7 +375,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
         // Weight towards corners: use squared distribution so more land near corners
         const t = seed * seed
         const angle = t * 360
-        const radius = 28 + seededRand(i * 239 + 1) * 12
+        const radius = 36 + seededRand(i * 239 + 1) * 16
         const x = 50 + Math.cos((angle * Math.PI) / 180) * radius
         const y = 50 + Math.sin((angle * Math.PI) / 180) * radius
         const isOutside = true

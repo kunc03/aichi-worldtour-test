@@ -61,7 +61,7 @@
           gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.popup
             ?.popup_needed === true
         "
-        class="flex flex-col items-center justify-center w-full gap-4 px-6 py-2 mb-16"
+        class="flex flex-col items-center justify-center w-full gap-4 px-6 py-2 mb-12"
       >
         <p
           class="underline cursor-pointer sm:text-exd-1424 text-exd-1218"

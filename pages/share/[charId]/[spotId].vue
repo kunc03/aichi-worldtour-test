@@ -44,14 +44,42 @@
       <div
         class="flex flex-col bg-center text-black mt-[105px] px-8 gap-3 mb-10"
       >
-        <div class="max-w-sm bg-white rounded-lg shadow">
-          <div class="w-full overflow-hidden rounded-t-lg">
-            <Skeleton v-if="isFetching && !shareDetailData" class="!w-full !h-full" />
-            <CharacterCard
-              v-else-if="shareDetailData"
-              :image="shareDetailData.character_image"
-              :bgColor="settings?.character_collection?.step_2_image_background_color"
+        <div class="relative max-w-sm bg-white rounded-lg shadow">
+          <div class="relative w-full">
+            <!-- Outside Sparkles (rendered outside overflow-hidden, floats around card) -->
+            <CardSparkles
+              :show="showRewardAnimation"
+              :type="effectType"
+              :color="effectColor"
+              position="outside"
+              :stars="stars"
+              :active-colors="activeColors"
             />
+
+            <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
+            <div class="relative w-full overflow-hidden rounded-t-lg">
+              <Skeleton v-if="isFetching && !shareDetailData" class="!w-full !h-full" />
+              <template v-else>
+                <div class="relative w-full h-full">
+                  <CharacterCard
+                    v-if="shareDetailData"
+                    :image="shareDetailData.character_image"
+                    :bgColor="settings?.character_collection?.step_2_image_background_color"
+                    class="relative z-[10]"
+                  />
+
+                  <!-- Inside Sparkles (overlays on character image, clips at card edges) -->
+                  <CardSparkles
+                    :show="showRewardAnimation"
+                    :type="effectType"
+                    :color="effectColor"
+                    position="inside"
+                    :stars="stars"
+                    :active-colors="activeColors"
+                  />
+                </div>
+              </template>
+            </div>
           </div>
           <div class="flex flex-col gap-2 p-5">
             <div class="inline-flex items-center justify-between w-full gap-5">
@@ -96,7 +124,6 @@
                 {{ shareDetailData.character_category }}
               </p>
             </div>
-
             <Skeleton v-if="isFetching && !shareDetailData" class="!h-3" width="15rem"></Skeleton>
             <div
               v-else-if="shareDetailData?.character_description"
@@ -223,6 +250,8 @@ import web1 from '~/assets/icons/web1.png'
 import web2 from '~/assets/icons/web2.png'
 import web3 from '~/assets/icons/web3.png'
 import { useI18n } from 'vue-i18n'
+import { resolveColors } from '~/utils/colorEffects'
+import { generateCardParticles } from '~/utils/particleGenerator'
 
 definePageMeta({
   layout: 'dynamic-seo-meta',
@@ -249,6 +278,21 @@ const star1 = ref(0)
 const star2 = ref(0)
 const star3 = ref(0)
 const socialMediaLinks = ref([])
+
+const showRewardAnimation = ref(0)
+const effectType = ref('')
+const effectColor = ref('gold')
+const stars = ref([])
+
+const activeColors = computed(() => resolveColors(effectColor.value))
+
+watch(effectType, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
+
+watch(effectColor, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
 
 const settings = useState('settings')
 const button = settings.value.buttons[0]
@@ -401,19 +445,32 @@ try {
   )
 
   if (data.value) {
-    shareDetailData.value = data.value.data
+    const detail = data.value.data
+    shareDetailData.value = detail
     handleRarity(
-      data.value.data.character_rarity,
-      data.value.data.character_rarity_image_in_gacha_history
+      detail.character_rarity,
+      detail.character_rarity_image_in_gacha_history
     )
 
-    star1.value = calculateStar(data.value.data.character_star1)
-    star2.value = calculateStar(data.value.data.character_star2)
-    star3.value = calculateStar(data.value.data.character_star3)
+    // Set sparkling effect details
+    showRewardAnimation.value = detail.show_reward_animation ?? detail.share?.show_reward_animation ?? 0
+    let typeVal = detail.effect_type || ''
+    if (typeVal === 'fireworks') {
+      typeVal = 'winter_stardust'
+    } else if (typeVal === 'sparks') {
+      typeVal = 'snow'
+    }
+    effectType.value = typeVal
+    effectColor.value = detail.effect_color || 'gold'
+    stars.value = generateCardParticles(effectType.value, activeColors.value)
 
-    star1Name.value = data.value.data.character_star_name1
-    star2Name.value = data.value.data.character_star_name2
-    star3Name.value = data.value.data.character_star_name3
+    star1.value = calculateStar(detail.character_star1)
+    star2.value = calculateStar(detail.character_star2)
+    star3.value = calculateStar(detail.character_star3)
+
+    star1Name.value = detail.character_star_name1
+    star2Name.value = detail.character_star_name2
+    star3Name.value = detail.character_star_name3
 
     socialMediaLinks.value = [
       { url: data.value.data.character_web1_url, src: web1, alt: 'Web 1' },
