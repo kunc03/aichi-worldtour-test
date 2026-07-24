@@ -366,5 +366,6 @@
   "playerName": "Player Name",
   "zeny": "Zeny",
   "prizeNotFound": "Prize not found.",
-  "back": "Back"
+  "back": "Back",
+  "levelUpPresent": "Level-Up Present"
 }

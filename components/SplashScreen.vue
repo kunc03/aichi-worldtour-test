@@ -104,12 +104,30 @@ const buildUrlsToCache = () => {
     circleBlur,
     settings.value?.global?.logo,
     settings.value?.global?.gacha_machine_image,
+    getImageValue(settings.value?.gacha?.user_tap_splash_screen?.background),
+    getImageValue(settings.value?.gacha?.user_tap_splash_screen?.bottom_background),
   ]
 
   const gachaConfigs = unique([settings.value?.gacha, settings.value?.external_gacha, gacha.value])
   const fromGacha = gachaConfigs.flatMap((g) => getGachaAssets(g))
 
   return unique([...base, ...fromGacha].filter(isCacheableUrl))
+}
+
+const decodeImage = (url) => {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.src = url
+    if ('decode' in img) {
+      img.decode().then(resolve).catch(resolve)
+    } else {
+      if (img.complete) resolve()
+      else {
+        img.onload = resolve
+        img.onerror = resolve
+      }
+    }
+  })
 }
 
 const preCacheDuringLoading = async () => {
@@ -149,9 +167,18 @@ const preCacheDuringLoading = async () => {
       ...imageUrlsToCache.map(async (url) => {
         try {
           const cached = await cache.match(url)
-          if (cached) return
-          const response = await fetch(url, { mode: 'no-cors' })
-          await cache.put(url, response.clone())
+          if (!cached) {
+            let response
+            try {
+              response = await fetch(url)
+            } catch {
+              response = await fetch(url, { mode: 'no-cors' })
+            }
+            if (response && (response.ok || response.type === 'opaque')) {
+              await cache.put(url, response.clone())
+            }
+          }
+          await decodeImage(url)
         } catch {
         }
       }),
@@ -165,7 +192,9 @@ const preCacheDuringLoading = async () => {
           } catch {
             response = await fetch(url, { mode: 'no-cors' })
           }
-          await cache.put(url, response.clone())
+          if (response && (response.ok || response.type === 'opaque')) {
+            await cache.put(url, response.clone())
+          }
         } catch {
         }
       }),
@@ -195,7 +224,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="loading"
-    class="w-full max-w-md mx-auto h-screen h-[100dvh] overflow-hidden flex flex-col fixed inset-0 z-[2000]"
+    class="w-full max-w-md mx-auto max-h-screen overflow-hidden flex flex-col fixed inset-0 z-[2000] grow"
     :style="{
       background:
         gacha.loading_screen.background.type === 'image'
