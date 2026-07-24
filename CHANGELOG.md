@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-07-25
+
+### Fixed
+- Improved Facebook share URL generation with `APP_URL` config support, proper protocol handling, and reliable fallback IDs (#26).
+- Updated Open Graph image dimensions (1200x630) and default share URL link on the character share page (#26).
+- Adjusted `CardSparkles` particle distribution and edge positioning to avoid overlaying character images and text descriptions.
+- Fixed loading indicator text and button label displays on prize detail and prize-by-level pages.
+
 ## [1.5.0] - 2026-07-24
 
 ### Added
