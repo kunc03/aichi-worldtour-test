@@ -265,7 +265,7 @@ const spotId = route.params.spotId
 const title = config.public.META_TITLE
 const description = config.public.META_DESCRIPTION
 const image = config.public.META_IMAGE
-const url = config.public.META_URL
+const url = 'https://aichi-worldtour-lp.dela-kuji.jp'
 const quote = config.public.META_QUOTE
 const props = defineProps(['id'])
 const isFetching = ref(true)
@@ -348,8 +348,8 @@ useHead({
         () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
       ),
     },
-    { property: 'og:image:width', content: '200' },
-    { property: 'og:image:height', content: '200' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
     { name: 'twitter:card', content: 'summary_large_image' },
     {
       name: 'twitter:title',
