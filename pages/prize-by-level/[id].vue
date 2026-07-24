@@ -5,7 +5,7 @@
         style="text-shadow: 0 3px 3px rgba(0, 0, 0, 0.16)"
         class="text-exd-gray-scorpion font-bold text-exd-1824.52"
       >
-        {{ settings?.prize?.step_1?.page_title }}
+        {{ $t('levelUpPresent') }}
       </p>
     </HeaderBar>
 
@@ -120,7 +120,7 @@
           </div>
         </div>
         <SolidButton
-          :label="$t('zennyRedemption')"
+          :label="$t('exchange')"
           :disabled="disableRedeem || isFetching"
           :on-click="handleToggleModal"
           :bgColor="settings?.prize?.step_1?.button_and_text_color?.background"

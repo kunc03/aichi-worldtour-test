@@ -119,11 +119,7 @@
         </div>
       </div>
       <SolidButton
-        :label="
-          disableRedeem
-            ? $t('exchange')
-            : $t('zennyRedemption')
-        "
+        :label="$t('exchange')"
         :disabled="disableRedeem || isFetching"
         :on-click="handleToggleModal"
         :bgColor="settings?.prize?.step_1?.button_and_text_color?.background"
