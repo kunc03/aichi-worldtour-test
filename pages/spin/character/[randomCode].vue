@@ -15,7 +15,7 @@
       @click="handleBtnIntroduce"
       :class="[!introduceBgColor ? 'bg-rainbow' : '']"
       :style="{ background: introduceBgColor || undefined }"
-      class="!absolute text-white font-bold flex justify-center bottom-[12%] items-center rounded-full px-4 py-3 h-[14.222vw] w-[41.522vw] max-w-[191px] max-h-[65px] text-[3vw] sm:text-[16px] !z-[100]"
+      class="!absolute text-white font-bold flex justify-center sm:bottom-[15%] bottom-[14.5%] items-center rounded-full px-4 py-3 h-[14.222vw] w-[41.522vw] max-w-[191px] max-h-[65px] text-[3vw] sm:text-[16px] !z-[100]"
     >
       {{ $t('characterIntroduction') }}
       <img
@@ -53,7 +53,7 @@
       v-if="worldTour"
       src="/assets/images/vs.png"
       alt="gacha2"
-      class="absolute top-0 left-1/2 transform -translate-x-1/2 w-[75vw] max-w-[360px] h-auto object-contain z-20"
+      class="absolute top-[-15px] left-1/2 transform -translate-x-1/2 w-[65vw] max-w-[280px] h-auto object-contain z-20"
       loading="eager"
       decoding="async"
       fetchpriority="high"
@@ -62,7 +62,7 @@
       v-if="worldTour"
       :src="gacha?.spin_gacha_2_screen?.after_gacha_2_screen?.get_character_title_image"
       alt="gacha2"
-      class="absolute top-[17%] left-1/2 transform -translate-x-1/2 w-[82vw] max-w-[370px] h-auto object-contain z-20"
+      class="absolute sm:top-[12.5%] top-[12%] left-1/2 transform -translate-x-1/2 w-[80vw] max-w-[350px] h-auto object-contain z-20"
       loading="eager"
       decoding="async"
       fetchpriority="high"
@@ -91,7 +91,7 @@
     <div class="absolute inset-0 z-20 flex justify-center">
       <div 
         v-if="worldTour" 
-        class="relative top-1/2 -translate-y-[50%] bg-no-repeat bg-center bg-contain w-[75vw] h-[75vw] max-w-[350px] max-h-[350px] flex items-center justify-center select-none"
+        class="relative top-[45.5%] -translate-y-[50%] bg-no-repeat bg-center bg-contain w-[70vw] h-[70vw] max-w-[315px] max-h-[315px] flex items-center justify-center select-none"
         :class="showRewardAnimation ? 'cursor-pointer' : 'cursor-default pointer-events-none'"
         :style="circleStyle"
         @mousemove="handleMouseMove"
@@ -365,7 +365,7 @@
       </div>
       <CircleSpinCharacter
         v-if="!worldTour"
-        class="relative top-1/2 -translate-y-[50%]"
+        class="relative top-[45.5%] -translate-y-[50%]"
         :imageSrc="characterImageUrl"
         :raritySrc="raritySrc"
         :hideCharacterInfo="hideCharacterInfo"
@@ -383,8 +383,8 @@
         class="absolute flex justify-center h-auto px-4 py-3 bg-white rounded-lg text-exd-gray-scorpion"
         :class="
           hideCharacterInfo
-            ? 'sm:bottom-[15%] bottom-[14.5%]'
-            : 'sm:bottom-[23%] bottom-[22%]'
+            ? 'sm:bottom-[17.5%] bottom-[17%]'
+            : 'sm:bottom-[26.5%] bottom-[25.5%]'
         "
       >
         <p class="text-[15px] max-w-[300px] text-center">{{ charName }}</p>
@@ -466,7 +466,7 @@
   <Transition name="fade-slide" mode="out-in">
     <div
       v-if="opIntro"
-      class="with-scroll fixed z-40 transform -translate-x-1/2 -translate-y-[78%] rounded-lg shadow w-[88.889vw] sm:w-[350px] bg-white/90 sm:bottom-[17%] bottom-[10%] left-1/2"
+      class="with-scroll fixed z-40 transform -translate-x-1/2 -translate-y-[78%] rounded-lg shadow w-[88.889vw] sm:w-[350px] bg-white/90 sm:bottom-[19.5%] bottom-[19%] left-1/2"
     >
       <div
         class="flex flex-col gap-2 p-5 max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-exd-gray-scorpion scrollbar-track-transparent"
