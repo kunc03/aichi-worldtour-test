@@ -51,7 +51,7 @@
           </template>
         </div>
       </div>
-      <div class="flex flex-col gap-2 p-5">
+      <div class="relative z-[20] flex flex-col gap-2 p-5 bg-white rounded-b-lg">
         <div class="inline-flex items-center justify-between w-full gap-5 mb-2">
           <Skeleton
             v-if="isFetching"
@@ -117,6 +117,7 @@
         />
 
         <div
+          v-if="star1 || star2 || star3"
           class="flex flex-col gap-2 py-4 text-exd-gray-scorpion text-exd-1218"
         >
           <div class="w-full">
@@ -217,7 +218,7 @@
 
           <!-- Custom Pagination below Swiper for better contrast and layout -->
           <div
-            v-if="bannerList.length > 1"
+            v-if="bannerList && bannerList.length > 1"
             class="flex justify-center gap-1.5 mt-2.5"
           >
             <span

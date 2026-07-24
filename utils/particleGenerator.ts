@@ -49,8 +49,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       let { x, y, angle, isOutside } = getCoords()
 
       if (type === 'snow-fg') {
-        x = seededRand(id * 13 + 1) < 0.5 ? 22 + seededRand(id * 17 + 1) * 16 : 62 + seededRand(id * 19 + 1) * 16
-        y = 15 + seededRand(id * 23 + 1) * 70
+        x = seededRand(id * 13 + 1) < 0.5 ? 3 + seededRand(id * 17 + 1) * 8 : 89 + seededRand(id * 19 + 1) * 8
+        y = 6 + seededRand(id * 23 + 1) * 88
         isOutside = false
       }
 
@@ -64,8 +64,9 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
         }
       }
 
-      // Avoid placing inside particles over the character artwork area (center: x 20%-80%, y 10%-90%)
-      if (!isOutside && x >= 20 && x <= 80 && y >= 10 && y <= 90) {
+      // Avoid placing inside particles over the entire top, top-left, top-right and center character area
+      // Keep x: 11%-89% clear for y: 0%-88%, allowing sparkles ONLY on the extreme left/right edges (x < 11% or x > 89%)
+      if (!isOutside && x >= 11 && x <= 89 && y <= 88) {
         collision = true
       }
 
@@ -289,7 +290,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
 
     const baseOffset = (localOffsetRatio - 0.5) * 2 * halfWidth
     const isOutside = seededRand(index * 191 + 1) > maxInsideProb
-    const offset = isOutside ? 2 + seededRand(index * 193 + 1) * 28 : -seededRand(index * 197 + 1) * 3
+    const offset = isOutside ? 8 + seededRand(index * 193 + 1) * 22 : -seededRand(index * 197 + 1) * 5
 
     let x = 50
     let y = 50
@@ -327,8 +328,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'large',
       22 + seededRand(i * 211 + 1) * 12,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, largeCount, 44, 0.01)
-        return getStratifiedSquareCoords(i, largeCount, 44, 0.00)
+        if (isSnow) return getStratifiedSquareCoords(i, largeCount, 44, 0.05)
+        return getStratifiedSquareCoords(i, largeCount, 44, 0.20)
       },
       largeDist
     )
@@ -342,8 +343,8 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'medium',
       12 + seededRand(i * 223 + 1) * 10,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, mediumCount, 44, 0.01)
-        return getStratifiedSquareCoords(i, mediumCount, 44, 0.00)
+        if (isSnow) return getStratifiedSquareCoords(i, mediumCount, 44, 0.05)
+        return getStratifiedSquareCoords(i, mediumCount, 44, 0.25)
       },
       mediumDist
     )
@@ -357,10 +358,36 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
       'tiny',
       4 + seededRand(i * 227 + 1) * 6,
       () => {
-        if (isSnow) return getStratifiedSquareCoords(i, tinyCount, 44, 0.01)
-        return getStratifiedSquareCoords(i, tinyCount, 44, 0.00)
+        if (isSnow) return getStratifiedSquareCoords(i, tinyCount, 44, 0.05)
+        return getStratifiedSquareCoords(i, tinyCount, 44, 0.25)
       },
       tinyDist
+    )
+  }
+
+  // Dedicated inside side particles (left-middle, left-bottom, right-middle, right-bottom)
+  const insideSideCount = Math.round(14 * densityScale)
+  for (let i = 0; i < insideSideCount; i++) {
+    const isLeft = seededRand(i * 307 + 1) < 0.5
+    const isBottom = seededRand(i * 311 + 1) < 0.5
+    const group = seededRand(i * 313 + 1) < 0.3 ? 'large' : seededRand(i * 317 + 1) < 0.7 ? 'medium' : 'tiny'
+    const size = group === 'large' ? 16 + seededRand(i * 331 + 1) * 8 : group === 'medium' ? 10 + seededRand(i * 337 + 1) * 6 : 5 + seededRand(i * 347 + 1) * 4
+
+    tryAddStar(
+      group,
+      size,
+      () => {
+        const x = isLeft
+          ? 3 + seededRand(i * 353 + 1) * 7 // Extreme left edge: 3%-10%
+          : 90 + seededRand(i * 359 + 1) * 7 // Extreme right edge: 90%-97%
+        const y = isBottom
+          ? 55 + seededRand(i * 367 + 1) * 33 // Bottom half: 55%-88%
+          : 25 + seededRand(i * 373 + 1) * 30 // Middle section: 25%-55%
+        const angle = seededRand(i * 383 + 1) * 360
+        const isOutside = false
+        return { x, y, angle, isOutside }
+      },
+      group === 'large' ? 6 : 4
     )
   }
 
@@ -375,7 +402,7 @@ export const generateCardParticles = (effectType: string, activeColors: any): an
         // Weight towards corners: use squared distribution so more land near corners
         const t = seed * seed
         const angle = t * 360
-        const radius = 36 + seededRand(i * 239 + 1) * 16
+        const radius = 54 + seededRand(i * 239 + 1) * 16
         const x = 50 + Math.cos((angle * Math.PI) / 180) * radius
         const y = 50 + Math.sin((angle * Math.PI) / 180) * radius
         const isOutside = true

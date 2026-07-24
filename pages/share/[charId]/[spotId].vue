@@ -81,7 +81,7 @@
               </template>
             </div>
           </div>
-          <div class="flex flex-col gap-2 p-5">
+          <div class="relative z-[20] flex flex-col gap-2 p-5 bg-white rounded-b-lg">
             <div class="inline-flex items-center justify-between w-full gap-5">
               <Skeleton v-if="isFetching && !shareDetailData" class="!h-3" width="15rem"></Skeleton>
 
