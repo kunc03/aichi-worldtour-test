@@ -20,7 +20,7 @@
     />
 
     <div
-      class="relative flex flex-col grow mt-[75px] h-[calc(100vh-75px)] overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center"
+      class="relative flex flex-col grow h-[calc(100vh-75px)] overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center"
       :style="{
         background:
           gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
