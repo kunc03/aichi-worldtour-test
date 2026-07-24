@@ -81,12 +81,12 @@
             :body="prizeDetailData != null ? prizeDetailData?.terms_of_use : ''"
           />
 
-          <HeadingSection
+          <!-- <HeadingSection
             v-if="settings?.prize?.step_1?.prize_description?.show_redemption_location_description"
             :is-fetching="isFetching"
             :title="$t('redemptionLocationDescription')"
             :body="prizeDetailData != null ? prizeDetailData?.location_description : ''"
-          />
+          /> -->
 
           <div
             v-if="
@@ -122,7 +122,7 @@
         :label="
           disableRedeem
             ? $t('cannotBeExchanged')
-            : settings?.prize?.step_1?.button_text
+            : $t('zennyRedemption')
         "
         :disabled="disableRedeem || isFetching"
         :on-click="handleToggleModal"
@@ -237,7 +237,7 @@ const popupType = ref('a')
 const router = useRouter()
 const id = route.params.id
 const hasModal = ref(false)
-const isFetching = ref(false)
+const isFetching = ref(true)
 const prizeTypeText = ref(null)
 const prizeDetailData = ref({})
 const disableRedeem = ref(false)
@@ -259,8 +259,19 @@ const handleCloseDialog = () => {
 }
 
 const handleToggleModal = () => {
+  isLoading.value = true
   if (disableRedeem.value) return
-  hasModal.value = !hasModal.value
+
+  if (
+    popupType.value === 'swipe_exchange' ||
+    popupType.value === 'external_prize'
+  ) {
+    router.push(`/claim/${id}`)
+  } else if (popupType.value === 'email_entry') {
+    fetchRedeem()
+  } else {
+    router.push(`/redeem/${id}`)
+  }
 }
 
 const handleGoToRedeem = () => {
@@ -325,7 +336,7 @@ const fetchingPrizeData = async () => {
     sessionStorage.setItem('type', data?.type)
     checkPoint(data.point)
     if (data.lat !== null && data.long !== null) {
-      initializeMap(data.lat, data.long)
+      await initializeMap(data.lat, data.long)
     }
     popupType.value = data.type
     disableRedeem.value = prizeDetailData.value.redeemable == false;
@@ -374,6 +385,10 @@ const openMapC = () => {
 }
 
 const initializeMap = async (lat, long) => {
+  await nextTick()
+  const mapElement = document.getElementById('map')
+  if (!mapElement) return
+
   const mapOptions = {
     center: { lat: lat, lng: long },
     zoom: 17,
@@ -386,7 +401,6 @@ const initializeMap = async (lat, long) => {
     streetViewControl: false, // Disables street view control
     fullscreenControl: false, // Disables fullscreen control
   }
-  const mapElement = document.getElementById('map')
   const map = new google.maps.Map(mapElement, mapOptions)
 
   new google.maps.Marker({
@@ -481,7 +495,7 @@ onMounted(async () => {
 watch(LOCALE, async (val) => {
   const map = document.getElementById('map')
 
-  if (map.parentNode) {
+  if (map && map.parentNode) {
     map.parentNode.removeChild(map)
     const div = document.createElement('div')
     const parentMap = document.getElementById('parentMap')
@@ -498,7 +512,7 @@ watch(LOCALE, async (val) => {
   let long = prizeDetailData.value.long
 
   if (lat != undefined && long != undefined) {
-    initializeMap(lat, long)
+    await initializeMap(lat, long)
   }
 })
 </script>

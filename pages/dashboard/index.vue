@@ -50,7 +50,7 @@
           :src="card.icon"
           alt="icon-gift"
           preload
-          class="text-center cursor-pointer object-contain"
+          class="object-contain text-center cursor-pointer"
           :class="[
             (dashboardCards.length <= 2 || (dashboardCards.length % 2 !== 0 && index === dashboardCards.length - 1))
               ? 'w-[60px] h-[60px]'
@@ -123,7 +123,7 @@
       </Swiper>
     </div>
     <!-- Versioning -->
-    <div class="text-center text-[15px] text-[var(--primary)] mt-4 mb-24 opacity-60">
+    <div class="text-center text-[15px] text-[var(--primary)] mt-4 mb-4 opacity-60">
       v{{ version }}
     </div>
   </div>

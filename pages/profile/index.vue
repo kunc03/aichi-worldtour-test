@@ -121,6 +121,7 @@
                   : false
               "
               :type="item.text_type"
+              :inform="item.text_type === 'password' ? 'passwordMin' : ''"
               :model="form[item.name]"
               :label="item.label"
               :required="item.required"
@@ -575,7 +576,7 @@ const isLoading = ref(false)
 const isErrorMessage = ref(false)
 const isButtonEnabled = ref(false)
 const errorKeyPostCode = ref('')
-const errorPostCodeMessage = computed(() => t(errorKeyPostCode.value))
+const errorPostCodeMessage = computed(() => errorKeyPostCode.value ? t(errorKeyPostCode.value) : '')
 const emailErrorKey = ref('')
 const errorEmailMessage = computed(
   () => emailErrorKey.value && t(emailErrorKey.value)
@@ -602,7 +603,14 @@ const visibleRegisterFields = computed(() =>
         ...fieldData,
       }
     })
-    .filter((field) => field.show)
+    .filter(
+      (field) =>
+        field.show &&
+        field.name !== 'password' &&
+        field.name !== 'password_confirmation' &&
+        field.name !== 'confPassword' &&
+        field.text_type !== 'password'
+    )
 )
 
 const getTerms = async () => {
@@ -822,7 +830,7 @@ const populateForm = (data) => {
 
   Object.entries(data.register_fields).forEach(([key, value]) => {
     if (key in form) {
-      form[key] = value
+      form[key] = value ?? ''
     }
   })
 }
@@ -925,7 +933,24 @@ const handleApiError = (error) => {
 }
 
 const buildPayload = () => {
-  const { checked, ...payload } = form
+  const visibleNames = new Set(visibleRegisterFields.value.map((f) => f.name))
+  const isPostalCodeVisible = visibleRegisterFields.value.some(
+    (f) => f.name === 'postal_code'
+  )
+  const isPostalCodeFilled = isPostalCodeVisible && !!form.postal_code
+
+  const payload = {}
+
+  for (const key in form) {
+    if (key === 'checked') continue
+
+    const isAddressField = ['prefecture', 'municipality', 'city', 'area'].includes(key)
+    const isVisible = visibleNames.has(key) || (isAddressField && isPostalCodeFilled)
+
+    if (isVisible && form[key] !== null && form[key] !== undefined && form[key] !== '') {
+      payload[key] = form[key]
+    }
+  }
 
   for (const key in payload) {
     if (

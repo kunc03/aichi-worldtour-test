@@ -57,6 +57,7 @@
                   : false
               "
               :type="item.text_type"
+              :inform="item.text_type === 'password' ? 'passwordMin' : ''"
               :model="form[item.name]"
               :label="item.label"
               :required="item.required"

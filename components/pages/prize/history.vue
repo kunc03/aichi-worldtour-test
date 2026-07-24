@@ -44,13 +44,6 @@
               </template>
             </i18n-t>
 
-            <span
-              v-if="level"
-              class="inline-flex items-center px-2 py-1 text-xs font-bold text-white rounded-full bg-exd-gray-44"
-            >
-              Lv{{ level }}
-            </span>
-
             <p
               v-if="
                 settings?.prize?.step_1?.has_been_redeemed?.show_prize_title
@@ -79,7 +72,7 @@
                 color: settings?.global?.text_colors?.secondary,
               }"
             >
-              {{ $t('redemptionDate') }}：{{ redemptionDate }}
+              {{ prize_type === 'zenny' ? $t('zennyRedemptionDate') : $t('redemptionDate') }}：{{ redemptionDate }}
             </p>
           </div>
         </div>
@@ -106,6 +99,10 @@ const props = defineProps({
   currentPoint: {
     type: [Number, String],
     default: 0,
+  },
+  prize_type: {
+    type: String,
+    default: '',
   },
 })
 

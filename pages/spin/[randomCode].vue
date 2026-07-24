@@ -11,7 +11,7 @@
         settings?.flow?.screens?.show_before_gacha_screen ||
         isSplashComplete)
     "
-    class="flex flex-col grow"
+    class="flex flex-col grow h-screen overflow-hidden"
   >
     <HeaderBar
       withLogo
@@ -20,7 +20,7 @@
     />
 
     <div
-      class="relative flex flex-col !bg-no-repeat !bg-cover !bg-center grow"
+      class="relative flex flex-col grow mt-[75px] h-[calc(100vh-75px)] overflow-hidden !bg-no-repeat !bg-[length:100%_100%] !bg-center"
       :style="{
         background:
           gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
@@ -28,10 +28,11 @@
             ? `url(${gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background?.value})`
             : gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
                 ?.value,
+        backgroundSize: '100% 100%',
       }"
     >
       <div 
-        class="flex w-full min-h-0 shrink-0 mt-[120px]" 
+        class="flex w-full min-h-0 shrink-0 mt-2" 
         :class="{ 'justify-start': titleImagePosition === 'left', 'justify-center': titleImagePosition === 'center', 'justify-end': titleImagePosition === 'right' }"
       >
         <img
@@ -42,13 +43,13 @@
         />
       </div>
       <div
-        class="relative flex flex-col items-center justify-start w-full mb-4 grow mt-[5%]"
+        class="relative flex flex-col items-center justify-start w-full mb-2 grow mt-[2%]"
       >
         <img
           v-if="settings?.global?.gacha_machine_image"
           :src="settings?.global?.gacha_machine_image"
           alt="gacha2"
-          class="object-contain w-[75%] h-auto"
+          class="object-contain w-[75%] h-auto max-h-[50vh]"
           preload
         />
       </div>
@@ -60,7 +61,7 @@
           gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.popup
             ?.popup_needed === true
         "
-        class="flex flex-col items-center justify-center w-full gap-4 px-6 py-6 mb-8"
+        class="flex flex-col items-center justify-center w-full gap-4 px-6 py-2 mb-16"
       >
         <p
           class="underline cursor-pointer sm:text-exd-1424 text-exd-1218"

@@ -16,18 +16,18 @@
           }"
         />
         <div
-          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-1 flex flex-col items-center justify-center select-none text-white"
+          class="absolute top-[20px] bottom-0 left-0 right-0 -ml-3 flex flex-col items-center justify-center select-none text-white"
           :style="{
             color:
               settings.user_dashboard?.footers?.point_background_color?.color,
           }"
         >
-          <div class="flex flex-col items-center leading-tight mb-0.5">
+          <div class="flex flex-col items-center mb-1 leading-none">
             <template v-if="pointTitleLines.length > 1">
-              <span class="text-[16px] font-extrabold tracking-wide">
+              <span class="text-[18px] font-extrabold tracking-wide mb-0.5">
                 {{ pointTitleLines[0] }}
               </span>
-              <span class="text-[11px] font-bold tracking-wider">
+              <span class="text-[14px] font-extrabold tracking-wide">
                 {{ pointTitleLines[1] }}
               </span>
             </template>
@@ -38,13 +38,13 @@
               <template v-if="store.level == null">
                 <Skeleton width="3rem" height="0.85rem" class="mb-[2px] opacity-60" />
               </template>
-              <span v-else class="text-[16px] font-extrabold tracking-wide">
+              <span v-else class="text-[17px] font-extrabold tracking-wide mb-1">
                 {{ levelText }}
               </span>
               <template v-if="store.exp == null">
                 <Skeleton width="2.5rem" height="0.7rem" class="opacity-60" />
               </template>
-              <span v-else class="text-[11px] font-bold tracking-wider">
+              <span v-else class="text-[17px] font-extrabold tracking-wide">
                 {{ expText }}
               </span>
             </template>
@@ -60,13 +60,13 @@
             class="font-extrabold leading-none"
             :style="{ fontSize: `${fontSize}px` }"
           >
-            {{ store.footer_point }}<span class="ml-[2px] align-baseline font-bold" :style="{ fontSize: `${suffixFontSize}px` }">{{ settings.user_dashboard?.footers?.point_suffix != undefined ? settings.user_dashboard?.footers?.point_suffix : 'pt' }}</span>
+            {{ store.footer_point }}<span class="ml-[1px] align-baseline font-bold" :style="{ fontSize: `${suffixFontSize}px` }">{{ settings.user_dashboard?.footers?.point_suffix != undefined ? settings.user_dashboard?.footers?.point_suffix : 'pt' }}</span>
           </p>
         </div>
       </div>
 
       <div
-        class="flex flex-row justify-around flex-1 min-w-0 h-full"
+        class="flex flex-row justify-around flex-1 h-full min-w-0"
         :class="{
           'ml-[104px]': settings?.flow?.screens?.show_point_in_footer,
         }"
@@ -109,13 +109,13 @@ const expText = computed(() => {
 const defaultFontSize = computed(() => {
   const points = String(store.footer_point || '')
   const length = points.length
-  if (length >= 5) return 24
-  if (length === 4) return 26
-  return 28
+  if (length >= 6) return 20
+  if (length === 5) return 20
+  return 20
 })
 
 const fontSize = ref(28)
-const suffixFontSize = computed(() => Math.max(8, Math.floor(fontSize.value * 0.5)))
+const suffixFontSize = computed(() => Math.max(10, Math.floor(fontSize.value * 0.5)))
 const pointEl = ref(null)
 
 let resizeObserver = null
@@ -127,10 +127,10 @@ const adjustFontSize = () => {
   if (currentWidth === 0) return
   
   const baseSize = defaultFontSize.value
-  const maxWidth = baseSize === 24 ? 76 : (baseSize === 26 ? 78 : 80)
+  const maxWidth = 86
   
   let idealFontSize = Math.floor((maxWidth * currentFontSize) / currentWidth)
-  idealFontSize = Math.max(12, Math.min(baseSize, idealFontSize))
+  idealFontSize = Math.max(20, Math.min(baseSize, idealFontSize))
   
   if (idealFontSize !== fontSize.value) {
     fontSize.value = idealFontSize

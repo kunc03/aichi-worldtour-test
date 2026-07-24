@@ -2,13 +2,15 @@
   <div
     :class="[
       props.variant === 'without-background' ? 'bg-transparent' : '',
-      'h-full flex justify-center items-center p-2 character-card-wrapper',
+      'h-full flex justify-center items-center character-card-wrapper',
+      roundedClass
     ]"
     :style="variantStyle"
   >
     <div class="relative w-full h-full">
       <img
-        :src="image || notImage"
+        v-if="image"
+        :src="image"
         alt="character"
         class="relative object-contain w-full h-full character-image-with-grain"
         preload
@@ -59,7 +61,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import notImage from '~/assets/images/notimage.png'
 
 const props = defineProps({
   image: String,
@@ -73,6 +74,10 @@ const props = defineProps({
     type: String,
     default: '#FFF6E8',
   },
+  hasRounded: {
+    type: Boolean,
+    default: false,
+  },
   isDisabled: Boolean,
 })
 
@@ -83,8 +88,12 @@ const variantStyle = computed(() => {
 })
 
 const handleImageError = (e) => {
-  e.target.src = notImage
+  e.target.style.display = 'none'
 }
+
+const roundedClass = computed(() => {
+  return props.hasRounded ? 'rounded-xl' : 'rounded-none'
+})
 </script>
 
 <style scoped>
