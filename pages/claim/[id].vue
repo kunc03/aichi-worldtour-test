@@ -286,6 +286,7 @@ const fetchRedeem = async () => {
   } catch (error) {
     console.error(error)
     errorMessage.value = error._data.message
+    showPrizeValidationMessage.value = true
     insufficientDialogVisible.value = true
     vueslideunlock.value.reset()
   }
@@ -293,8 +294,6 @@ const fetchRedeem = async () => {
 
 const handleSwipe = async () => {
   isClicked.value = true
-  console.log(prizeDetailData.value.type === 'external_prize' &&
-      externalGachaSlug.value)
   if (isClicked.value) {
     if (
       prizeDetailData.value.type === 'external_prize' &&
