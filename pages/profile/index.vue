@@ -926,7 +926,22 @@ const handleApiError = (error) => {
 }
 
 const buildPayload = () => {
-  const { checked, ...payload } = form
+  const visibleNames = new Set(visibleRegisterFields.value.map((f) => f.name))
+  const isPostalCodeVisible = visibleRegisterFields.value.some(
+    (f) => f.name === 'postal_code'
+  )
+  const isPostalCodeFilled = isPostalCodeVisible && !!form.postal_code
+
+  const payload = {}
+
+  for (const key in form) {
+    if (key === 'checked') continue
+
+    const isAddressField = ['prefecture', 'municipality', 'city', 'area'].includes(key)
+    if (visibleNames.has(key) || (isAddressField && isPostalCodeFilled)) {
+      payload[key] = form[key]
+    }
+  }
 
   for (const key in payload) {
     if (
