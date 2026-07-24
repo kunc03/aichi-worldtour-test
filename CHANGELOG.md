@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-07-24
+
+### Added
+- Added Zenny exchange history support and `prize_type` prop in prize history cards.
+- Added rank tier sorting (S, A, B, C) for the prize list page.
+- Added localized translations for Zenny and prize redemption across all 6 supported locales.
+
+### Changed
+- Updated prize detail button labels and improved modal redemption redirection logic.
+- Refined user profile stats badge text alignment and history card font sizing.
+
+### Fixed
+- Handled nickname duplicate validation errors and filtered null/empty fields during profile updates.
+- Fixed error message display in redeem dialog when redemption validation fails.
+- Fixed background image scaling and layout fit on splash screen, dashboard, and spin pages to prevent bottom/top clipping.
+- Fixed initial prize loading state on reload and removed `notImage` asset fallbacks.
+- Handled dynamic back navigation to return to the previous prize list page.
+
 ## [1.3.1] - 2026-07-16
 
 ### Changed
