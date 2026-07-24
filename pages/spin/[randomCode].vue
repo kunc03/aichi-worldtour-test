@@ -11,7 +11,7 @@
         settings?.flow?.screens?.show_before_gacha_screen ||
         isSplashComplete)
     "
-    class="flex flex-col grow h-screen overflow-hidden"
+    class="flex flex-col h-screen overflow-hidden grow"
   >
     <HeaderBar
       withLogo
@@ -32,7 +32,7 @@
       }"
     >
       <div 
-        class="flex w-full min-h-0 shrink-0 mt-2" 
+        class="flex w-full min-h-0 mt-2 shrink-0" 
         :class="{ 'justify-start': titleImagePosition === 'left', 'justify-center': titleImagePosition === 'center', 'justify-end': titleImagePosition === 'right' }"
       >
         <img
