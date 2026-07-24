@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-07-24
+
+### Added
+- Added Service Worker image caching script and runtime plugin to optimize image loading performance (#22).
+- Added `CardSparkles` particle effect and optimized particle spread layout around the card frame on the character share page (#25).
+
+### Changed
+- Equalized text color and font styling for disabled address input fields (Prefecture and City/Ward/Town) to match standard input styling (#23, #24).
+- Updated header title on prize step 1 checkout page to dynamically use settings page title (#24).
+
+### Fixed
+- Synced background image, Open Graph metadata, favicon, and prop types on character share page with the history detail page (#25).
+- Adjusted top spacing and layout alignment for character name, introduction button, and header elements on the spin page (#25).
+- Removed redundant top margin offset on the spin page container (#25).
+- Adjusted bottom positioning for solid action buttons on prize checkout screens.
+
 ## [1.4.0] - 2026-07-24
 
 ### Added
