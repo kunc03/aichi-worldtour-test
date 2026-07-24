@@ -1,43 +1,13 @@
 <template>
-  <Head>
-    <Title> {{ shareDetailData?.character_name }}</Title>
-    <Meta
-      name="description"
-      :content="stripHtml(shareDetailData?.character_description)"
-    />
-
-    <Meta property="og:url" :content="`${url}/share/${charId}/${spotId}`" />
-    <Meta property="og:type" content="website" />
-    <Meta property="og:title" :content="shareDetailData?.character_name" />
-    <Meta
-      property="og:description"
-      :content="stripHtml(shareDetailData?.character_description)"
-    />
-    <Meta property="og:image" :content="shareDetailData?.character_image" />
-    <Meta
-      property="og:image:secure_url"
-      :content="shareDetailData?.character_image"
-    />
-    <Meta property="og:image:width" content="200" />
-    <Meta property="og:image:height" content="200" />
-    <Meta name="twitter:card" content="summary_large_image" />
-    <Meta name="twitter:title" :content="shareDetailData?.character_name" />
-    <Meta
-      name="twitter:description"
-      :content="stripHtml(shareDetailData?.character_description)"
-    />
-    <Meta name="twitter:image" :content="shareDetailData?.character_image" />
-    <Meta
-      name="twitter:image:secure_url"
-      :content="shareDetailData?.character_image"
-    />
-    <Meta name="twitter:image:width" content="900" />
-    <Meta name="twitter:image:height" content="900" />
-  </Head>
-
   <div
     v-if="isValidPath"
-    class="w-full max-w-md mx-auto min-h-dvh max-h-full overflow-hidden bg-white flex flex-col relative bg-[url('/images/green_base.png')] bg-cover bg-center"
+    class="relative flex flex-col w-full max-w-md max-h-full mx-auto overflow-hidden bg-white bg-center bg-cover min-h-dvh"
+    :style="{
+      background: background,
+      backgroundSize: '100% 100%',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    }"
   >
     <HeaderBar>
       <p
@@ -74,41 +44,69 @@
       <div
         class="flex flex-col bg-center text-black mt-[105px] px-8 gap-3 mb-10"
       >
-        <div class="max-w-sm bg-white rounded-lg shadow">
-          <div class="w-full overflow-hidden rounded-t-lg">
-            <Skeleton v-if="isFetching" class="!w-full !h-full" />
-            <CharacterCard
-              v-else-if="shareDetailData.is_valid_char"
-              :image="shareDetailData.character_image"
+        <div class="relative max-w-sm bg-white rounded-lg shadow">
+          <div class="relative w-full">
+            <!-- Outside Sparkles (rendered outside overflow-hidden, floats around card) -->
+            <CardSparkles
+              :show="showRewardAnimation"
+              :type="effectType"
+              :color="effectColor"
+              position="outside"
+              :stars="stars"
+              :active-colors="activeColors"
             />
+
+            <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
+            <div class="relative w-full overflow-hidden rounded-t-lg">
+              <Skeleton v-if="isFetching && !shareDetailData" class="!w-full !h-full" />
+              <template v-else>
+                <div class="relative w-full h-full">
+                  <CharacterCard
+                    v-if="shareDetailData"
+                    :image="shareDetailData.character_image"
+                    :bgColor="settings?.character_collection?.step_2_image_background_color"
+                    class="relative z-[10]"
+                  />
+
+                  <!-- Inside Sparkles (overlays on character image, clips at card edges) -->
+                  <CardSparkles
+                    :show="showRewardAnimation"
+                    :type="effectType"
+                    :color="effectColor"
+                    position="inside"
+                    :stars="stars"
+                    :active-colors="activeColors"
+                  />
+                </div>
+              </template>
+            </div>
           </div>
           <div class="flex flex-col gap-2 p-5">
             <div class="inline-flex items-center justify-between w-full gap-5">
-              <Skeleton v-if="isFetching" class="!h-3" width="15rem"></Skeleton>
+              <Skeleton v-if="isFetching && !shareDetailData" class="!h-3" width="15rem"></Skeleton>
 
               <p
-                v-else-if="shareDetailData.is_valid_char"
+                v-else-if="shareDetailData"
                 class="w-full font-bold text-exd-1424 text-exd-gray-scorpion"
               >
                 {{ shareDetailData.character_name }}
               </p>
 
               <Skeleton
-                v-if="isFetching"
+                v-if="isFetching && !shareDetailData"
                 class="!h-3 !bg-exd-gold !rounded-full"
                 width="2rem "
               />
-              <p
-                v-else
-                class="font-bold text-exd-1824.52 text-white p-1 min-h-10 min-w-12 h-10 w-12 flex items-center justify-center rounded-full pr-2 bg-no-repeat bg-contain bg-center"
-                :style="
-                  rarityImg ? { backgroundImage: `url(${rarityImg})` } : {}
-                "
-              ></p>
+              <img
+                v-else-if="rarityImg"
+                :src="rarityImg"
+                alt="rarity icon"
+                class="w-10"
+              />
             </div>
 
             <div
-              v-if="isFetching"
+              v-if="isFetching && !shareDetailData"
               class="flex items-center gap-5 text-exd-1218"
             >
               <Skeleton
@@ -116,7 +114,7 @@
               />
               <Skeleton class="text-exd-gray-scorpion bg-exd-gray-scorpion" />
             </div>
-            <div v-else class="flex items-center gap-5 text-exd-1218">
+            <div v-else-if="shareDetailData?.character_category" class="flex items-center gap-5 text-exd-1218">
               <p
                 class="border-[1px] border-exd-green text-exd-green rounded-[5px] px-2"
               >
@@ -126,27 +124,25 @@
                 {{ shareDetailData.character_category }}
               </p>
             </div>
-
-            <Skeleton v-if="isFetching" class="!h-3" width="15rem"></Skeleton>
-            <p
-              v-else-if="shareDetailData.is_valid_char"
+            <Skeleton v-if="isFetching && !shareDetailData" class="!h-3" width="15rem"></Skeleton>
+            <div
+              v-else-if="shareDetailData?.character_description"
               class="font-medium text-exd-1218 text-exd-gray-scorpion text-word-wrap vhtml-desc"
               v-html="shareDetailData.character_description"
-            />
+            ></div>
 
             <div
+              v-if="star1 || star2 || star3"
               class="flex flex-col gap-2 py-4 text-exd-gray-scorpion text-exd-1218"
             >
-              <div class="max-w-full">
-                <p class="flex flex-row justify-between w-full">
-                  {{ star1Name
-                  }}<StarRating :value="star1" :show-value="false" />
+              <div class="w-full">
+                <p v-if="star1" class="flex flex-row justify-between max-w-full">
+                  {{ star1Name }}<StarRating :value="star1" :show-value="false" />
                 </p>
-                <p class="flex flex-row justify-between w-full">
-                  {{ star2Name
-                  }}<StarRating :value="star2" :show-value="false" />
+                <p v-if="star2" class="flex flex-row justify-between max-w-full">
+                  {{ star2Name }}<StarRating :value="star2" :show-value="false" />
                 </p>
-                <p class="flex justify-between w-full">
+                <p v-if="star3" class="flex justify-between max-w-full">
                   {{ star3Name }}
                   <StarRating :value="star3" :show-value="false" />
                 </p>
@@ -154,14 +150,14 @@
             </div>
 
             <!-- Check if has location data -->
-            <div v-if="shareDetailData.is_valid_spot">
-              <Skeleton v-if="isFetching" class="!w-full !h-72" />
+            <div v-if="shareDetailData?.is_valid_spot">
+              <Skeleton v-if="isFetching && !shareDetailData" class="!w-full !h-72" />
               <HeadingSection
                 v-else
                 class="!mb-3"
                 :is-fetching="isFetching"
-                :title="shareDetailData.character_store_name"
-                :body="shareDetailData.character_store_description"
+                :title="shareDetailData?.character_store_name ?? ''"
+                :body="shareDetailData?.character_store_description ?? ''"
               />
 
               <div
@@ -180,11 +176,11 @@
                 />
               </div>
 
-              <div class="w-full">
-                <Skeleton v-if="isFetching" class="!w-full !h-72" />
+              <!-- <div class="w-full">
+                <Skeleton v-if="isFetching && !shareDetailData" class="!w-full !h-72" />
                 <div
-                  class="relative"
                   v-else
+                  class="relative"
                   id="parentMap"
                   style="width: 100%; height: 300px"
                 >
@@ -211,14 +207,14 @@
                     </span>
                   </div>
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
         </div>
       </div>
-      <div class="fixed bottom-0 z-50 w-full max-w-md px-8 mx-auto mb-3">
+      <div class="fixed bottom-0 z-50 w-full max-w-md px-8 mx-auto mb-6">
         <Button
-          class="!bg-exd-red-coral !py-4 !w-full !uppercase !font-bold !text-exd-1424 !rounded-full !text-white !flex !flex-row !justify-between !px-5"
+          class="!py-4 !w-full !uppercase !font-bold !text-exd-1424 !rounded-full !flex !flex-row !justify-between !px-5"
           raised
           @click="
             () =>
@@ -229,6 +225,10 @@
                 },
               })
           "
+          :style="{
+            backgroundColor: button.background,
+            color: button.color,
+          }"
         >
           <span class="text-center grow">{{ $t('shareClickHere') }}</span>
         </Button>
@@ -250,6 +250,8 @@ import web1 from '~/assets/icons/web1.png'
 import web2 from '~/assets/icons/web2.png'
 import web3 from '~/assets/icons/web3.png'
 import { useI18n } from 'vue-i18n'
+import { resolveColors } from '~/utils/colorEffects'
+import { generateCardParticles } from '~/utils/particleGenerator'
 
 definePageMeta({
   layout: 'dynamic-seo-meta',
@@ -277,6 +279,110 @@ const star2 = ref(0)
 const star3 = ref(0)
 const socialMediaLinks = ref([])
 
+const showRewardAnimation = ref(0)
+const effectType = ref('')
+const effectColor = ref('gold')
+const stars = ref([])
+
+const activeColors = computed(() => resolveColors(effectColor.value))
+
+watch(effectType, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
+
+watch(effectColor, () => {
+  stars.value = generateCardParticles(effectType.value, activeColors.value)
+})
+
+const settings = useState('settings')
+const button = settings.value.buttons[0]
+
+const resolveBackground = (bg) => {
+  if (!bg) return ''
+  return bg?.type === 'image' ? `url(${bg.value})` : bg.value
+}
+
+const background = computed(() => {
+  const bg = settings.value?.character_collection?.background_image
+  return resolveBackground(bg) || "url('/images/green_base.png')"
+})
+
+const favicon = computed(() => settings.value?.global?.ogp?.favicon || '/favicon.ico')
+
+useHead({
+  title: computed(() => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title),
+  meta: [
+    {
+      name: 'description',
+      content: computed(
+        () =>
+          stripHtml(shareDetailData.value?.character_description) ||
+          stripHtml(settings.value?.global?.ogp?.description)
+      ),
+    },
+    { property: 'og:url', content: `${url}/share/${charId}/${spotId}` },
+    { property: 'og:type', content: 'website' },
+    {
+      property: 'og:title',
+      content: computed(
+        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title
+      ),
+    },
+    {
+      property: 'og:description',
+      content: computed(
+        () =>
+          stripHtml(shareDetailData.value?.character_description) ||
+          stripHtml(settings.value?.global?.ogp?.description)
+      ),
+    },
+    {
+      property: 'og:image',
+      content: computed(
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+      ),
+    },
+    {
+      property: 'og:image:secure_url',
+      content: computed(
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+      ),
+    },
+    { property: 'og:image:width', content: '200' },
+    { property: 'og:image:height', content: '200' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    {
+      name: 'twitter:title',
+      content: computed(
+        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title
+      ),
+    },
+    {
+      name: 'twitter:description',
+      content: computed(
+        () =>
+          stripHtml(shareDetailData.value?.character_description) ||
+          stripHtml(settings.value?.global?.ogp?.description)
+      ),
+    },
+    {
+      name: 'twitter:image',
+      content: computed(
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+      ),
+    },
+    {
+      name: 'twitter:image:secure_url',
+      content: computed(
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+      ),
+    },
+    { name: 'twitter:image:width', content: '900' },
+    { name: 'twitter:image:height', content: '900' },
+  ],
+  link: [{ rel: 'icon', type: 'image/png', href: favicon }],
+})
+
 const LOCALE = useCookie('LOCALE')
 const backToTop = () => {
   return navigateTo('/')
@@ -290,7 +396,42 @@ const isValidPath = computed(() => {
   return route.path.startsWith('/share') && charId && spotId
 })
 
-const showSuccessPopup = ref(false)
+const handleRarity = (rarityChar, rarityImgUrl) => {
+  if (rarityImgUrl) {
+    rarityImg.value = rarityImgUrl
+    return
+  }
+  const rarity = rarityChar
+  if (rarity === 'R') {
+    rarityImg.value = '/images/r-bg.png'
+  } else if (rarity === 'SR') {
+    rarityImg.value = '/images/sr-bg.png'
+  } else if (rarity === 'SSR') {
+    rarityImg.value = '/images/ssr-bg.png'
+  }
+}
+
+const calculateStar = (characterStar) => {
+  const starMapping = {
+    1: 0,
+    2: 0.5,
+    3: 1,
+    4: 1.5,
+    5: 2,
+    6: 2.5,
+    7: 3,
+    8: 3.5,
+    9: 4,
+    10: 4.5,
+    11: 5,
+  }
+
+  return starMapping[characterStar] ?? 0
+}
+
+const openLink = (url) => {
+  window.open(url, '_blank')
+}
 
 // Fetching share data synchronously for SSR support
 try {
@@ -304,16 +445,32 @@ try {
   )
 
   if (data.value) {
-    shareDetailData.value = data.value.data
-    handleRarity(data.value.data.character_rarity)
+    const detail = data.value.data
+    shareDetailData.value = detail
+    handleRarity(
+      detail.character_rarity,
+      detail.character_rarity_image_in_gacha_history
+    )
 
-    star1.value = calculateStar(data.value.data.character_star1)
-    star2.value = calculateStar(data.value.data.character_star2)
-    star3.value = calculateStar(data.value.data.character_star3)
+    // Set sparkling effect details
+    showRewardAnimation.value = detail.show_reward_animation ?? detail.share?.show_reward_animation ?? 0
+    let typeVal = detail.effect_type || ''
+    if (typeVal === 'fireworks') {
+      typeVal = 'winter_stardust'
+    } else if (typeVal === 'sparks') {
+      typeVal = 'snow'
+    }
+    effectType.value = typeVal
+    effectColor.value = detail.effect_color || 'gold'
+    stars.value = generateCardParticles(effectType.value, activeColors.value)
 
-    star1Name.value = data.value.data.character_star_name1
-    star2Name.value = data.value.data.character_star_name2
-    star3Name.value = data.value.data.character_star_name3
+    star1.value = calculateStar(detail.character_star1)
+    star2.value = calculateStar(detail.character_star2)
+    star3.value = calculateStar(detail.character_star3)
+
+    star1Name.value = detail.character_star_name1
+    star2Name.value = detail.character_star_name2
+    star3Name.value = detail.character_star_name3
 
     socialMediaLinks.value = [
       { url: data.value.data.character_web1_url, src: web1, alt: 'Web 1' },
@@ -428,39 +585,6 @@ const openGoogleMaps = () => {
     const googleMapsUrl = `https://www.google.jp/maps?q=${lat},${long}`
     window.open(googleMapsUrl, '_blank')
   }
-}
-
-const handleRarity = (rarityChar) => {
-  const rarity = rarityChar
-  if (rarity === 'R') {
-    rarityImg.value = '/images/r-bg.png'
-  } else if (rarity === 'SR') {
-    rarityImg.value = '/images/sr-bg.png'
-  } else if (rarity === 'SSR') {
-    rarityImg.value = '/images/ssr-bg.png'
-  }
-}
-
-const calculateStar = (characterStar) => {
-  const starMapping = {
-    1: 0,
-    2: 0.5,
-    3: 1,
-    4: 1.5,
-    5: 2,
-    6: 2.5,
-    7: 3,
-    8: 3.5,
-    9: 4,
-    10: 4.5,
-    11: 5,
-  }
-
-  return starMapping[characterStar] ?? 0
-}
-
-const openLink = (url) => {
-  window.open(url, '_blank')
 }
 
 onMounted(() => {

@@ -24,12 +24,11 @@ const props = defineProps({
     default: true,
   },
   title: {
-    type: String,
+    type: [String, Object],
     default: '',
   },
   body: {
-    type: String,
-    required: true,
+    type: [String, Object],
     default: '',
   },
 })
