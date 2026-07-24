@@ -9,7 +9,8 @@
   >
     <div class="relative w-full h-full">
       <img
-        :src="image || notImage"
+        v-if="image"
+        :src="image"
         alt="character"
         class="relative object-contain w-full h-full character-image-with-grain"
         preload
@@ -60,7 +61,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import notImage from '~/assets/images/notimage.png'
 
 const props = defineProps({
   image: String,
@@ -88,7 +88,7 @@ const variantStyle = computed(() => {
 })
 
 const handleImageError = (e) => {
-  e.target.src = notImage
+  e.target.style.display = 'none'
 }
 
 const roundedClass = computed(() => {
