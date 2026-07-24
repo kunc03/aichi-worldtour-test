@@ -663,6 +663,10 @@ const updateModel = (field, type, value) => {
   if (field === 'password') {
     passwordValidate()
   }
+
+  if (field === 'nickname') {
+    errorNicknameMessage.value = ''
+  }
 }
 
 const textOnlyRegex = /^[A-Za-z\s]+$/
@@ -714,6 +718,10 @@ const handleError = (field, required, min, max, type) => {
     } else if (errorPostCodeMessage.value) {
       return errorPostCodeMessage.value
     }
+  }
+
+  if (field === 'nickname') {
+    return errorNicknameMessage.value
   }
 
   if (field === 'phone_number') {
