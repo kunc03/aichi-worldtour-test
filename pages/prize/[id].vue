@@ -121,7 +121,7 @@
       <SolidButton
         :label="
           disableRedeem
-            ? $t('cannotBeExchanged')
+            ? $t('exchange')
             : $t('zennyRedemption')
         "
         :disabled="disableRedeem || isFetching"
