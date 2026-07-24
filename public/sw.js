@@ -1,6 +1,7 @@
-// Tentukan nama cache dan file yang ingin di-cache
+// Service Worker for Gacharary Asset & Image Caching
 const CACHE_NAME = `gacharary-v2 - ${self.location.origin}`
-const FOLLBACK_IMAGE = '/images/gacha-aichi.png'
+const FALLBACK_IMAGE = '/images/gacha-aichi.png'
+
 const urlsToCache = [
   '/images/sparkling.png',
   '/images/gacha-aichi.png',
@@ -16,13 +17,10 @@ self.addEventListener('install', function (event) {
     caches
       .open(CACHE_NAME)
       .then(function (cache) {
-        // console.log('Opened cache')
-        return cache.addAll(urlsToCache).then(() => {
-          // console.log('Add all cache')
-        })
+        return cache.addAll(urlsToCache)
       })
       .catch((error) => {
-        console.error('Failed to cache:', error)
+        console.error('Failed to cache initial assets:', error)
       })
   )
 })
@@ -58,37 +56,39 @@ self.addEventListener('message', async (event) => {
 
   const cache = await caches.open(CACHE_NAME)
 
-  for (const url of urls) {
-    try {
-      let response
-      if (type === 'CACHE_VIDEOS') {
+  await Promise.allSettled(
+    urls.map(async (url) => {
+      try {
+        if (!url || typeof url !== 'string') return
+        const existing = await cache.match(url)
+        if (existing) return
+
+        let response
         try {
           response = await fetch(url)
         } catch {
           response = await fetch(url, { mode: 'no-cors' })
         }
-      } else {
-        response = await fetch(url, { mode: 'no-cors' })
-      }
 
-      if (response.ok || response.type === 'opaque') {
-        await cache.put(url, response.clone())
-        // console.log('[SW] Cached:', url)
+        if (response && (response.ok || response.type === 'opaque')) {
+          await cache.put(url, response.clone())
+        }
+      } catch (err) {
+        console.error('[SW] Failed to cache:', url, err)
       }
-    } catch (err) {
-      console.error('[SW] Failed to cache:', url, err)
-    }
-  }
-});
+    })
+  )
+})
+
+const isImageRequest = (request) => {
+  if (request.destination === 'image') return true
+  const url = request.url
+  return /\.(jpg|jpeg|png|gif|webp|svg|avif|ico)(\?.*)?$/i.test(url)
+}
 
 self.addEventListener('fetch', (event) => {
-  if (
-    event.request.destination === 'image' ||
-    event.request.url.endsWith('.jpg') ||
-    event.request.url.endsWith('.jpeg') ||
-    event.request.url.endsWith('.png')
-  ) {
-    event.respondWith(handleImageRequest(event));
+  if (isImageRequest(event.request)) {
+    event.respondWith(handleImageRequest(event))
   } else if (
     event.request.url.endsWith('.mp4') &&
     event.request.headers.has('range')
@@ -97,45 +97,47 @@ self.addEventListener('fetch', (event) => {
   } else {
     event.respondWith(
       caches.match(event.request).then((response) => {
-        return response || fetch(event.request);
-      }),
-    );
+        return response || fetch(event.request)
+      })
+    )
   }
-});
-
-const FALLBACK_IMAGE = '/images/gacha-aichi.png'
+})
 
 const handleImageRequest = async (event) => {
-  const cache = await caches.open(CACHE_NAME);
-  const response = await cache.match(event.request.url);
+  const cache = await caches.open(CACHE_NAME)
+  
+  // 1. Check exact request match or URL match
+  let response = await cache.match(event.request)
+  if (!response) {
+    response = await cache.match(event.request.url)
+  }
 
+  // 2. If not cached, fetch from network and store in cache
   if (!response) {
     try {
-      const fetchResponse = await fetch(event.request);
-      cache.put(event.request, fetchResponse.clone());
-      return fetchResponse;
-    } catch (error) {
-      console.error(`Fetch failed for ${event.request.url}. Using fallback image.`);
-      const fallbackResponse = await cache.match(FALLBACK_IMAGE);
-
-      if (!fallbackResponse) {
-        return fallbackResponse || new Response('Fallback image not found', { status: 404 });
+      const fetchResponse = await fetch(event.request)
+      if (fetchResponse && (fetchResponse.ok || fetchResponse.type === 'opaque')) {
+        cache.put(event.request, fetchResponse.clone())
       }
-      return fallbackResponse;
+      return fetchResponse
+    } catch (error) {
+      console.error(`Fetch failed for ${event.request.url}. Using fallback image.`)
+      const fallbackResponse = await cache.match(FALLBACK_IMAGE)
+      if (fallbackResponse) {
+        return fallbackResponse
+      }
+      return new Response('Fallback image not found', { status: 404 })
     }
   }
 
-  return response;
-};
+  return response
+}
+
 async function handleRangeRequest(request) {
   const cache = await caches.open(CACHE_NAME)
   const response = await cache.match(request.url)
 
-  if (!response) {
-    return fetch(request)
-  }
-
-  if (response.type === 'opaque') {
+  if (!response || response.type === 'opaque') {
     return fetch(request)
   }
 
