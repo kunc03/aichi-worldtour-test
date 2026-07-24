@@ -11,7 +11,16 @@
         settings?.flow?.screens?.show_before_gacha_screen ||
         isSplashComplete)
     "
-    class="flex flex-col grow"
+    class="relative flex flex-col grow min-h-screen !bg-no-repeat !bg-[length:100%_100%] !bg-center"
+    :style="{
+      background:
+        gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
+          ?.type === 'image'
+          ? `url(${gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background?.value})`
+          : gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
+              ?.value,
+      backgroundSize: '100% 100%',
+    }"
   >
     <HeaderBar
       withLogo
@@ -20,15 +29,7 @@
     />
 
     <div
-      class="relative flex flex-col !bg-no-repeat !bg-cover !bg-center grow"
-      :style="{
-        background:
-          gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
-            ?.type === 'image'
-            ? `url(${gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background?.value})`
-            : gacha?.spin_gacha_1_screen?.before_gacha_1_screen?.background
-                ?.value,
-      }"
+      class="relative flex flex-col grow"
     >
       <div 
         class="flex w-full min-h-0 shrink-0 mt-[120px]" 
