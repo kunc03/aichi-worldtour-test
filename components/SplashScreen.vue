@@ -138,13 +138,43 @@ const preCacheDuringLoading = async () => {
   }
 
   const startedAt = Date.now()
-  const minWaitMs = 2000
   const cacheName = `gacharary-v2 - ${window.location.origin}`
   const urlsToCache = buildUrlsToCache()
   const imageUrlsToCache = urlsToCache.filter((url) => !isMp4Url(url))
   const videoUrlsToCache = urlsToCache.filter((url) => isMp4Url(url))
 
-  const maxWaitMs = 5000
+  const matchInCache = async (cache, url) => {
+    let match = await cache.match(url)
+    if (!match) {
+      try {
+        match = await cache.match(new URL(url, window.location.origin).pathname)
+      } catch {}
+    }
+    return match
+  }
+
+  let allCached = true
+  try {
+    const cache = await caches.open(cacheName)
+    const criticalUrls = imageUrlsToCache.slice(0, 4)
+    if (criticalUrls.length > 0) {
+      for (const url of criticalUrls) {
+        const cached = await matchInCache(cache, url)
+        if (!cached) {
+          allCached = false
+          break
+        }
+      }
+    } else {
+      allCached = false
+    }
+  } catch {
+    allCached = false
+  }
+
+  const minWaitMs = allCached ? 50 : 300
+  const maxWaitMs = allCached ? 150 : 2500
+
   maxWaitTimeout = setTimeout(() => {
     completeLoading()
   }, maxWaitMs)
@@ -166,7 +196,7 @@ const preCacheDuringLoading = async () => {
     const tasks = [
       ...imageUrlsToCache.map(async (url) => {
         try {
-          const cached = await cache.match(url)
+          const cached = await matchInCache(cache, url)
           if (!cached) {
             let response
             try {
@@ -184,7 +214,7 @@ const preCacheDuringLoading = async () => {
       }),
       ...videoUrlsToCache.map(async (url) => {
         try {
-          const cached = await cache.match(url)
+          const cached = await matchInCache(cache, url)
           if (cached) return
           let response
           try {
@@ -200,10 +230,12 @@ const preCacheDuringLoading = async () => {
       }),
     ]
 
-    await Promise.race([
-      Promise.allSettled(tasks),
-      new Promise((resolve) => setTimeout(resolve, maxWaitMs - 250)),
-    ])
+    if (!allCached) {
+      await Promise.race([
+        Promise.allSettled(tasks),
+        new Promise((resolve) => setTimeout(resolve, maxWaitMs - 150)),
+      ])
+    }
   } catch {
   } finally {
     if (maxWaitTimeout) clearTimeout(maxWaitTimeout)
