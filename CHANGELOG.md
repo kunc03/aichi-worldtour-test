@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - 2026-07-25
+
+### Performance
+- Optimized splash screen cache loading and `useFetchApi` 401 response handling to reduce initial load delay and prevent redundant error triggers.
+
+### Fixed
+- Improved Facebook share functionality on history detail page with iOS native share sheet integration (`navigator.share`) and Android direct window navigation (#27).
+- Prevented unauthorized 401 redirect during user login process (`ModalAfterSpin.vue`, `useFetchApi.ts`).
+- Saved `SPIN_TYPE` state into `sessionStorage` during splash screen, login, and registration flows to prevent state loss across user navigation.
+- Corrected `eligibilityMessageType3` localized wording across all 6 supported locales (`en`, `id`, `ja`, `ko`, `zh-CN`, `zh-TW`).
+- Enhanced Open Graph metadata (`og:site_name`), title, description, and dynamic favicon caching (`share/[charId]/[spotId].vue`).
+
 ## [1.5.1] - 2026-07-25
 
 ### Fixed
