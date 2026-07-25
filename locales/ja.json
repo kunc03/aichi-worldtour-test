@@ -331,7 +331,7 @@
   "category": "カテゴリ",
   "gacha": "ガチャ",
   "eligibilityMessageType1": "1日に2回以上ガチャがプレイされました。同じスポットでは1日に1回しかポイントが貯まりません。",
-  "eligibilityMessageType3": "2回以上プレイされています。同じスポットでは、お一人様1回しかポイントを獲得できません。",
+  "eligibilityMessageType3": "このスポットではすでにポイントを獲得済みです。同じスポットでは、お一人様1回のみポイントを獲得できます。",
   "eligibilityMessageType4": "もう一度ガチャを回すには、あと{minutes}分{seconds}秒お待ちください",
   "eligibilityMessageMaxQuota": "ポイント枠が上限に達しました。別の賞品を受け取るために、もう一度プレイしてください。",
   "formHere": "フォームはこちら",

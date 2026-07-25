@@ -40,16 +40,17 @@ const useFetchApi = async (method: any, url: string, opts = {}): Promise<any> =>
       return response
     },
     async onResponseError({ request, response, options }) {
+      const cleanUrl = String(url || '').replace(/^\//, '')
       if (
         response?.status === 401 &&
-        !url.startsWith('login') &&
-        url !== 'gacha/spin'
+        !cleanUrl.startsWith('login') &&
+        cleanUrl !== 'gacha/spin'
       ) {
         clearAuthSessionOnly(TOKEN, USER)
         await navigateTo('/')
       }
 
-      if (response?.status === 401 && url === 'gacha/spin') {
+      if (response?.status === 401 && cleanUrl === 'gacha/spin') {
         clearAuthSessionOnly(TOKEN, USER)
         return Promise.reject('refetch')
       }

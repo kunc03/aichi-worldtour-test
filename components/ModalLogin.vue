@@ -416,7 +416,11 @@ const saveSpin = async () => {
     storedData.value = null
     localStorage.removeItem(slugStorageName)
 
+    const spinTypeState = useState('spin_type')
+    const currentSpinType = data?.spin_type ?? spinTypeState?.value ?? ''
+
     sessionStorage.setItem('IS_ALREADY_SPIN', data.is_already_spin)
+    sessionStorage.setItem('SPIN_TYPE', String(currentSpinType))
     sessionStorage.setItem(
       'READY_SPIN_AFTER_DATE',
       data?.ready_spin_after_date || ''
