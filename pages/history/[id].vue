@@ -22,8 +22,8 @@
         />
 
         <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
-        <div class="relative w-full overflow-hidden rounded-t-lg">
-          <Skeleton v-if="isFetching" class="!w-full !h-full"></Skeleton>
+        <div class="relative w-full overflow-hidden rounded-t-lg aspect-square">
+          <Skeleton v-if="isFetching" class="!w-full !h-full !rounded-t-lg"></Skeleton>
           <template v-else>
             <div class="relative w-full h-full">
               <CharacterCard
@@ -554,8 +554,14 @@ const share = (type) => {
   }
 }
 
+const isIOSDevice = () =>
+  typeof navigator !== 'undefined' &&
+  /iPhone|iPad|iPod/i.test(navigator.userAgent)
+
 const generateUrlToShare = () => {
-  const formatQuote = stripHtml(quote.value)
+  const formatQuote = stripHtml(
+    quote.value || historyDetailData.value?.character_description || ''
+  )
 
   try {
     const characterId =
@@ -593,15 +599,52 @@ const generateUrlToShare = () => {
   }
 }
 
-const shareToFacebook = () => {
+const shareToFacebook = async () => {
   try {
+    if (isFetching.value || !historyDetailData.value) {
+      console.warn('[FB Share] Data detail history masih dimuat')
+      return
+    }
 
-    const { url } = generateUrlToShare()
+    const { url, quote } = generateUrlToShare()
 
     if (!url) return console.warn('[FB Share] No URL to share')
 
-    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
-    window.open(shareUrl, '_blank')
+    // 1. Khusus iOS (iPhone/iPad): Gunakan Native Share Sheet Bawaan iOS
+    if (isIOSDevice() && typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: quote || undefined,
+          text: quote || undefined,
+          url,
+        })
+      } catch (shareError) {
+        if (shareError?.name !== 'AbortError') {
+          console.error('[FB Share] navigator.share failed:', shareError)
+        }
+      }
+      return
+    }
+
+    // 2. Perangkat Lain (Android / Laptop Desktop)
+    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      url
+    )}`
+
+    const isMobile =
+      typeof navigator !== 'undefined' &&
+      /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+
+    if (isMobile) {
+      // Di Mobile Android: Menggunakan window.location.href agar bebas dari Pop-Up Blocker
+      window.location.href = shareUrl
+    } else {
+      // Di Laptop/Desktop: Buka tab baru
+      const win = window.open(shareUrl, '_blank', 'noopener,noreferrer')
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        window.location.href = shareUrl
+      }
+    }
   } catch (error) {
     console.error('[FB Share] Error:', error)
   }

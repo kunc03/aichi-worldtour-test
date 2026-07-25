@@ -307,25 +307,27 @@ const background = computed(() => {
   return resolveBackground(bg) || "url('/images/green_base.png')"
 })
 
-const favicon = computed(() => settings.value?.global?.ogp?.favicon || '/favicon.ico')
+const favicon = computed(() => settings.value?.global?.ogp?.favicon)
 
 useHead({
-  title: computed(() => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title),
+  title: computed(() => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title),
   meta: [
     {
       name: 'description',
       content: computed(
         () =>
           stripHtml(shareDetailData.value?.character_description) ||
-          stripHtml(settings.value?.global?.ogp?.description)
+          stripHtml(settings.value?.global?.ogp?.description) ||
+          description
       ),
     },
+    { property: 'og:site_name', content: computed(() => config.public.APP_NAME || 'aichi-worldtour-lp.dela-kuji.jp') },
     { property: 'og:url', content: `${url}/share/${charId}/${spotId}` },
     { property: 'og:type', content: 'website' },
     {
       property: 'og:title',
       content: computed(
-        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title
+        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title
       ),
     },
     {
@@ -333,19 +335,20 @@ useHead({
       content: computed(
         () =>
           stripHtml(shareDetailData.value?.character_description) ||
-          stripHtml(settings.value?.global?.ogp?.description)
+          stripHtml(settings.value?.global?.ogp?.description) ||
+          description
       ),
     },
     {
       property: 'og:image',
       content: computed(
-        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image || image
       ),
     },
     {
       property: 'og:image:secure_url',
       content: computed(
-        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image || image
       ),
     },
     { property: 'og:image:width', content: '1200' },
@@ -354,7 +357,7 @@ useHead({
     {
       name: 'twitter:title',
       content: computed(
-        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title
+        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title
       ),
     },
     {
@@ -362,25 +365,30 @@ useHead({
       content: computed(
         () =>
           stripHtml(shareDetailData.value?.character_description) ||
-          stripHtml(settings.value?.global?.ogp?.description)
+          stripHtml(settings.value?.global?.ogp?.description) ||
+          description
       ),
     },
     {
       name: 'twitter:image',
       content: computed(
-        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image || image
       ),
     },
     {
       name: 'twitter:image:secure_url',
       content: computed(
-        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image
+        () => shareDetailData.value?.character_image || settings.value?.global?.ogp?.image || image
       ),
     },
     { name: 'twitter:image:width', content: '900' },
     { name: 'twitter:image:height', content: '900' },
   ],
-  link: [{ rel: 'icon', type: 'image/png', href: favicon }],
+  link: computed(() => {
+    const fav = favicon.value
+    if (!fav) return []
+    return [{ rel: 'icon', type: 'image/png', href: fav }]
+  }),
 })
 
 const LOCALE = useCookie('LOCALE')

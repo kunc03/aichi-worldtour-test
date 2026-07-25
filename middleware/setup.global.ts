@@ -12,6 +12,9 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
       settings.value = data
     }
     if (import.meta.client) {
+      if (settings.value?.global?.ogp?.favicon) {
+        cacheFavicon(settings.value.global.ogp.favicon)
+      }
       const root = document.documentElement
       const textColors = settings.value?.global?.text_colors || {}
       const regisBgColor = settings.value?.register_login?.membership_registration_page?.button_text_and_color?.background || ''

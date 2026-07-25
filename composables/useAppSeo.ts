@@ -1,10 +1,27 @@
-export function useAppSeo(settings: any, url: string) {
-  const title = settings?.global?.ogp?.title || process.env.META_TITLE
-  const description =
-    stripHtml(settings?.global?.ogp?.description) || process.env.META_DESCRIPTION
-  const image = settings?.global?.ogp?.image || process.env.META_IMAGE
-  const favicon =
-    settings?.global?.ogp?.favicon || '/favicon.ico'
+import { computed } from 'vue'
+
+export function useAppSeo(settingsParam?: any, urlParam?: string) {
+  const settingsState = useState<any>('settings')
+  const requestURL = useRequestURL()
+  const url = urlParam || requestURL.origin
+
+  const title = computed(
+    () => settingsState.value?.global?.ogp?.title || process.env.META_TITLE
+  )
+  const description = computed(
+    () =>
+      stripHtml(settingsState.value?.global?.ogp?.description) ||
+      process.env.META_DESCRIPTION
+  )
+  const image = computed(
+    () => settingsState.value?.global?.ogp?.image || process.env.META_IMAGE
+  )
+  const favicon = computed(
+    () =>
+      settingsState.value?.global?.ogp?.favicon ||
+      (import.meta.client ? localStorage.getItem('cached_favicon') : null) ||
+      '/favicon.ico'
+  )
 
   useSeoMeta({
     title,
@@ -21,9 +38,10 @@ export function useAppSeo(settings: any, url: string) {
   })
 
   useHead({
-    link: [
-      { rel: 'icon', type: 'image/png', href: favicon }
-    ]
+    link: computed(() => {
+      const fav = favicon.value
+      return [{ rel: 'icon', href: fav }]
+    }),
   })
 }
 
