@@ -138,13 +138,43 @@ const preCacheDuringLoading = async () => {
   }
 
   const startedAt = Date.now()
-  const minWaitMs = 2000
   const cacheName = `gacharary-v2 - ${window.location.origin}`
   const urlsToCache = buildUrlsToCache()
   const imageUrlsToCache = urlsToCache.filter((url) => !isMp4Url(url))
   const videoUrlsToCache = urlsToCache.filter((url) => isMp4Url(url))
 
-  const maxWaitMs = 5000
+  const matchInCache = async (cache, url) => {
+    let match = await cache.match(url)
+    if (!match) {
+      try {
+        match = await cache.match(new URL(url, window.location.origin).pathname)
+      } catch {}
+    }
+    return match
+  }
+
+  let allCached = true
+  try {
+    const cache = await caches.open(cacheName)
+    const criticalUrls = imageUrlsToCache.slice(0, 4)
+    if (criticalUrls.length > 0) {
+      for (const url of criticalUrls) {
+        const cached = await matchInCache(cache, url)
+        if (!cached) {
+          allCached = false
+          break
+        }
+      }
+    } else {
+      allCached = false
+    }
+  } catch {
+    allCached = false
+  }
+
+  const minWaitMs = allCached ? 50 : 300
+  const maxWaitMs = allCached ? 150 : 2500
+
   maxWaitTimeout = setTimeout(() => {
     completeLoading()
   }, maxWaitMs)
@@ -166,7 +196,7 @@ const preCacheDuringLoading = async () => {
     const tasks = [
       ...imageUrlsToCache.map(async (url) => {
         try {
-          const cached = await cache.match(url)
+          const cached = await matchInCache(cache, url)
           if (!cached) {
             let response
             try {
@@ -184,7 +214,7 @@ const preCacheDuringLoading = async () => {
       }),
       ...videoUrlsToCache.map(async (url) => {
         try {
-          const cached = await cache.match(url)
+          const cached = await matchInCache(cache, url)
           if (cached) return
           let response
           try {
@@ -200,10 +230,12 @@ const preCacheDuringLoading = async () => {
       }),
     ]
 
-    await Promise.race([
-      Promise.allSettled(tasks),
-      new Promise((resolve) => setTimeout(resolve, maxWaitMs - 250)),
-    ])
+    if (!allCached) {
+      await Promise.race([
+        Promise.allSettled(tasks),
+        new Promise((resolve) => setTimeout(resolve, maxWaitMs - 150)),
+      ])
+    }
   } catch {
   } finally {
     if (maxWaitTimeout) clearTimeout(maxWaitTimeout)
@@ -227,9 +259,9 @@ onUnmounted(() => {
     class="w-full max-w-md mx-auto max-h-screen overflow-hidden flex flex-col fixed inset-0 z-[2000] grow"
     :style="{
       background:
-        gacha.loading_screen.background.type === 'image'
-          ? `url(${gacha.loading_screen.background.value}) center / 100% 100% no-repeat`
-          : gacha.loading_screen.background.value,
+        gacha?.loading_screen?.background?.type === 'image'
+          ? `url(${gacha?.loading_screen?.background?.value}) center / 100% 100% no-repeat`
+          : gacha?.loading_screen?.background?.value || '#000000',
       'background-size': '100% 100% !important',
       'background-position': 'center !important',
       'background-repeat': 'no-repeat !important',
@@ -239,11 +271,11 @@ onUnmounted(() => {
       class="flex flex-col items-center justify-center w-full h-full text-exd-red"
     >
       <img
-        v-if="gacha.loading_screen.gif"
-        :src="gacha.loading_screen.gif || ''"
+        v-if="gacha?.loading_screen?.gif"
+        :src="gacha?.loading_screen?.gif || ''"
         class="w-[100px] h-[100px]"
       />
-      <h3 class="ml-5 text-xl font-bold" :style="{ color: gacha.loading_screen.text_color }">LOADING...</h3>
+      <h3 class="ml-5 text-xl font-bold" :style="{ color: gacha?.loading_screen?.text_color }">LOADING...</h3>
       <!-- <img
         src="~/assets/images/loading.png"
         class="mt-6 ml-5 w-[126px] h-[24px]"

@@ -106,10 +106,16 @@ self.addEventListener('fetch', (event) => {
 const handleImageRequest = async (event) => {
   const cache = await caches.open(CACHE_NAME)
   
-  // 1. Check exact request match or URL match
+  // 1. Check exact request match or URL match or relative pathname match
   let response = await cache.match(event.request)
   if (!response) {
     response = await cache.match(event.request.url)
+  }
+  if (!response) {
+    try {
+      const urlObj = new URL(event.request.url)
+      response = await cache.match(urlObj.pathname)
+    } catch (e) {}
   }
 
   // 2. If not cached, fetch from network and store in cache

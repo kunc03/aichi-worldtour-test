@@ -19,3 +19,31 @@ export const fetchAndCacheImage = async (url: string) => {
     return null
   }
 }
+
+export const cacheFavicon = async (faviconUrl: string) => {
+  if (!faviconUrl || typeof window === 'undefined') return
+  const CACHE_NAME = `gacharary-v2 - ${window.location.origin}`
+
+  try {
+    localStorage.setItem('cached_favicon', faviconUrl)
+    const cache = await caches.open(CACHE_NAME)
+    let response = await cache.match(faviconUrl)
+
+    if (!response) {
+      try {
+        response = await fetch(faviconUrl)
+      } catch {
+        response = await fetch(faviconUrl, { mode: 'no-cors' })
+      }
+      if (response && (response.ok || response.type === 'opaque')) {
+        await cache.put(faviconUrl, response.clone())
+      }
+    }
+
+    if (response && (response.ok || response.type === 'opaque')) {
+      await cache.put('/favicon.ico', response.clone())
+    }
+  } catch (error) {
+    console.error('Error caching dynamic favicon:', error)
+  }
+}

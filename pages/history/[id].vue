@@ -22,8 +22,8 @@
         />
 
         <!-- Card Image Crop Container (overflow-hidden to clip inside sparkles) -->
-        <div class="relative w-full overflow-hidden rounded-t-lg">
-          <Skeleton v-if="isFetching" class="!w-full !h-full"></Skeleton>
+        <div class="relative w-full overflow-hidden rounded-t-lg aspect-square">
+          <Skeleton v-if="isFetching" class="!w-full !h-full !rounded-t-lg"></Skeleton>
           <template v-else>
             <div class="relative w-full h-full">
               <CharacterCard
@@ -554,8 +554,14 @@ const share = (type) => {
   }
 }
 
+const isIOSDevice = () =>
+  typeof navigator !== 'undefined' &&
+  /iPhone|iPad|iPod/i.test(navigator.userAgent)
+
 const generateUrlToShare = () => {
-  const formatQuote = stripHtml(quote.value)
+  const formatQuote = stripHtml(
+    quote.value || historyDetailData.value?.character_description || ''
+  )
 
   try {
     const characterId =
@@ -568,9 +574,28 @@ const generateUrlToShare = () => {
       historyDetailData.value?.store_id ??
       'unknown'
 
-    // Priority: APP_URL (URL Nuxt app ini) > window.location.origin > META_URL (URL Landing Page)
-    // APP_URL harus diisi dengan URL publik dari Nuxt app ini sendiri di file .env
-    const rawDomain = url
+    // Domain resolution with local dev fallback to public APP_URL / META_URL
+    let rawDomain = ''
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname
+      const isLocalHost =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname.startsWith('192.168.') ||
+        hostname.endsWith('.local')
+
+      if (!isLocalHost && window.location.origin) {
+        rawDomain = window.location.origin
+      }
+    }
+
+    if (!rawDomain) {
+      rawDomain =
+        config.public.APP_URL ||
+        config.public.META_URL ||
+        url ||
+        'https://758rally.dela-kuji.jp'
+    }
 
     let domain = rawDomain?.trim() || ''
     if (domain && !/^https?:\/\//i.test(domain)) {
@@ -595,12 +620,19 @@ const generateUrlToShare = () => {
 
 const shareToFacebook = () => {
   try {
+    if (isFetching.value || !historyDetailData.value) {
+      console.warn('[FB Share] Data detail history masih dimuat')
+      return
+    }
 
     const { url } = generateUrlToShare()
 
     if (!url) return console.warn('[FB Share] No URL to share')
 
-    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      url
+    )}`
+
     window.open(shareUrl, '_blank')
   } catch (error) {
     console.error('[FB Share] Error:', error)

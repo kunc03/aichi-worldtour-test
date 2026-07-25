@@ -1,3 +1,18 @@
+const clearAuthSessionOnly = (TOKEN: any, USER: any) => {
+  if (process.client) {
+    localStorage.removeItem('USER_ID')
+    sessionStorage.removeItem('IS_ALREADY_SPIN')
+    sessionStorage.removeItem('SPIN_TYPE')
+    sessionStorage.removeItem('READY_SPIN_AFTER_DATE')
+    sessionStorage.removeItem('IS_QUOTA_AVAILABLE')
+    sessionStorage.removeItem('LOCATION_SLUG')
+    sessionStorage.removeItem('EMAIL')
+    sessionStorage.removeItem('PASSWORD')
+  }
+  TOKEN.value = null
+  USER.value = null
+}
+
 const useFetchApi = async (method: any, url: string, opts = {}): Promise<any> => {
   const config = useRuntimeConfig()
 
@@ -25,25 +40,18 @@ const useFetchApi = async (method: any, url: string, opts = {}): Promise<any> =>
       return response
     },
     async onResponseError({ request, response, options }) {
-      if (response?.status === 401 && url !== 'gacha/spin') {
-        if (process.client) {
-          localStorage.clear()
-          sessionStorage.clear()
-        }
-        TOKEN.value = null
-        USER.value = null
-        VALID_PASSWORD.value = null
+      const cleanUrl = String(url || '').replace(/^\//, '')
+      if (
+        response?.status === 401 &&
+        !cleanUrl.startsWith('login') &&
+        cleanUrl !== 'gacha/spin'
+      ) {
+        clearAuthSessionOnly(TOKEN, USER)
         await navigateTo('/')
       }
 
-      if (response?.status === 401 && url === 'gacha/spin') {
-        if (process.client) {
-          localStorage.clear()
-          sessionStorage.clear()
-        }
-        TOKEN.value = null
-        USER.value = null
-
+      if (response?.status === 401 && cleanUrl === 'gacha/spin') {
+        clearAuthSessionOnly(TOKEN, USER)
         return Promise.reject('refetch')
       }
 
