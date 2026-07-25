@@ -25,7 +25,11 @@ const useFetchApi = async (method: any, url: string, opts = {}): Promise<any> =>
       return response
     },
     async onResponseError({ request, response, options }) {
-      if (response?.status === 401 && url !== 'gacha/spin') {
+      if (
+        response?.status === 401 &&
+        !url.startsWith('login') &&
+        url !== 'gacha/spin'
+      ) {
         if (process.client) {
           localStorage.clear()
           sessionStorage.clear()

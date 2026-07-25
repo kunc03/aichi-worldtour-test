@@ -574,9 +574,28 @@ const generateUrlToShare = () => {
       historyDetailData.value?.store_id ??
       'unknown'
 
-    // Priority: APP_URL (URL Nuxt app ini) > window.location.origin > META_URL (URL Landing Page)
-    // APP_URL harus diisi dengan URL publik dari Nuxt app ini sendiri di file .env
-    const rawDomain = url
+    // Domain resolution with local dev fallback to public APP_URL / META_URL
+    let rawDomain = ''
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname
+      const isLocalHost =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname.startsWith('192.168.') ||
+        hostname.endsWith('.local')
+
+      if (!isLocalHost && window.location.origin) {
+        rawDomain = window.location.origin
+      }
+    }
+
+    if (!rawDomain) {
+      rawDomain =
+        config.public.APP_URL ||
+        config.public.META_URL ||
+        url ||
+        'https://758rally.dela-kuji.jp'
+    }
 
     let domain = rawDomain?.trim() || ''
     if (domain && !/^https?:\/\//i.test(domain)) {
@@ -599,52 +618,22 @@ const generateUrlToShare = () => {
   }
 }
 
-const shareToFacebook = async () => {
+const shareToFacebook = () => {
   try {
     if (isFetching.value || !historyDetailData.value) {
       console.warn('[FB Share] Data detail history masih dimuat')
       return
     }
 
-    const { url, quote } = generateUrlToShare()
+    const { url } = generateUrlToShare()
 
     if (!url) return console.warn('[FB Share] No URL to share')
 
-    // 1. Khusus iOS (iPhone/iPad): Gunakan Native Share Sheet Bawaan iOS
-    if (isIOSDevice() && typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({
-          title: quote || undefined,
-          text: quote || undefined,
-          url,
-        })
-      } catch (shareError) {
-        if (shareError?.name !== 'AbortError') {
-          console.error('[FB Share] navigator.share failed:', shareError)
-        }
-      }
-      return
-    }
-
-    // 2. Perangkat Lain (Android / Laptop Desktop)
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
       url
     )}`
 
-    const isMobile =
-      typeof navigator !== 'undefined' &&
-      /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-
-    if (isMobile) {
-      // Di Mobile Android: Menggunakan window.location.href agar bebas dari Pop-Up Blocker
-      window.location.href = shareUrl
-    } else {
-      // Di Laptop/Desktop: Buka tab baru
-      const win = window.open(shareUrl, '_blank', 'noopener,noreferrer')
-      if (!win || win.closed || typeof win.closed === 'undefined') {
-        window.location.href = shareUrl
-      }
-    }
+    window.open(shareUrl, '_blank')
   } catch (error) {
     console.error('[FB Share] Error:', error)
   }

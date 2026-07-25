@@ -354,12 +354,13 @@ const generateUrlToShare = () => {
 const shareToFacebook = () => {
   let objectToShare = generateUrlToShare()
   try {
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-        objectToShare.url
-      )}`,
-      '_blank'
-    )
+    if (!objectToShare?.url) return
+
+    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      objectToShare.url
+    )}`
+
+    window.open(shareUrl, '_blank')
   } catch (error) {
     console.log(error)
   }
