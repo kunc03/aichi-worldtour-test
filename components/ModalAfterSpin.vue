@@ -360,7 +360,7 @@ const shareToFacebook = () => {
       objectToShare.url
     )}`
 
-    window.open(shareUrl, '_blank')
+    window.open(shareUrl, '_blank', 'noopener,noreferrer')
   } catch (error) {
     console.log(error)
   }
@@ -383,9 +383,11 @@ const shareToX = () => {
 const shareToLine = () => {
   let objectToShare = generateUrlToShare()
   try {
-    window.open(
-      `https://line.me/R/msg/text/?${encodeURIComponent(objectToShare.quote)}`
-    )
+    const textToShare = objectToShare?.quote || objectToShare?.url || ''
+    if (!textToShare) return
+
+    const shareUrl = `https://line.me/R/share?text=${encodeURIComponent(textToShare)}`
+    window.open(shareUrl, '_blank')
   } catch (error) {
     console.log(error)
   }

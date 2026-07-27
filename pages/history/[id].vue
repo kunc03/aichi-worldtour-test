@@ -574,33 +574,7 @@ const generateUrlToShare = () => {
       historyDetailData.value?.store_id ??
       'unknown'
 
-    // Domain resolution with local dev fallback to public APP_URL / META_URL
-    let rawDomain = ''
-    if (typeof window !== 'undefined') {
-      const hostname = window.location.hostname
-      const isLocalHost =
-        hostname === 'localhost' ||
-        hostname === '127.0.0.1' ||
-        hostname.startsWith('192.168.') ||
-        hostname.endsWith('.local')
-
-      if (!isLocalHost && window.location.origin) {
-        rawDomain = window.location.origin
-      }
-    }
-
-    if (!rawDomain) {
-      rawDomain =
-        config.public.APP_URL ||
-        config.public.META_URL ||
-        url ||
-        'https://758rally.dela-kuji.jp'
-    }
-
-    let domain = rawDomain?.trim() || ''
-    if (domain && !/^https?:\/\//i.test(domain)) {
-      domain = `https://${domain}`
-    }
+    let domain = typeof window !== 'undefined' ? window.location.origin : (url || '')
     domain = domain.replace(/\/+$/, '')
 
     const shareUrl = `${domain}/share/${characterId}/${locationId}`
@@ -633,7 +607,7 @@ const shareToFacebook = () => {
       url
     )}`
 
-    window.open(shareUrl, '_blank')
+    window.open(shareUrl, '_blank', 'noopener,noreferrer')
   } catch (error) {
     console.error('[FB Share] Error:', error)
   }
@@ -666,9 +640,9 @@ const shareToLine = () => {
       return
     }
 
-    const combinedText = `${message}\n${url}`
+    const combinedText = message && url ? `${message}\n${url}` : (message || url)
 
-    const shareUrl = `https://line.me/R/msg/text?${encodeURIComponent(
+    const shareUrl = `https://line.me/R/share?text=${encodeURIComponent(
       combinedText
     )}`
     window.open(shareUrl, '_blank')
