@@ -57,24 +57,12 @@
               <div class="triangle-inner"></div>
             </div>
             <img
-              :src="line"
-              alt="line"
+              :src="shareIcon"
+              alt="share"
+              width="24"
+              height="24"
               class="cursor-pointer size-6"
-              @click="share('line')"
-              preload
-            />
-            <img
-              :src="x"
-              alt="x"
-              class="cursor-pointer size-6"
-              @click="share('x')"
-              preload
-            />
-            <img
-              :src="facebook"
-              alt="facebook"
-              class="cursor-pointer size-6"
-              @click="share('facebook')"
+              @click="shareGeneral"
               preload
             />
           </div>
@@ -153,9 +141,7 @@
 
 <script setup>
 import download from '~/assets/images/download.svg'
-import facebook from '~/assets/images/facebook.svg'
-import line from '~/assets/images/line.svg'
-import x from '~/assets/images/x.svg'
+import shareIcon from '~/assets/images/share.svg'
 
 const props = defineProps({
   visible: {
@@ -351,43 +337,56 @@ const generateUrlToShare = () => {
   return objectToShare
 }
 
-const shareToFacebook = () => {
+const fetchImageFile = async (imageUrl) => {
+  if (!imageUrl) return null
+  try {
+    const response = await fetch(imageUrl)
+    if (!response.ok) return null
+    const blob = await response.blob()
+
+    let fileName = imageUrl.split('/').pop()?.split('?')[0] || 'share_image'
+    const mimeType = blob.type || 'image/jpeg'
+    const ext = mimeType.split('/')[1] || 'jpg'
+
+    if (!fileName.includes('.')) {
+      fileName = `${fileName}.${ext}`
+    }
+
+    return new File([blob], fileName, { type: mimeType })
+  } catch (err) {
+    console.warn('[fetchImageFile] Failed to fetch image for share:', err)
+    return null
+  }
+}
+
+const shareGeneral = async () => {
   let objectToShare = generateUrlToShare()
   try {
-    if (!objectToShare?.url) return
+    const { url, quote } = objectToShare || {}
+    if (!url) return
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Gacharary',
+          text: quote || '',
+          url: url || (typeof window !== 'undefined' ? window.location.href : ''),
+        })
+        return
+      } catch (shareErr) {
+        if (shareErr.name === 'AbortError') return
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url)
+      return
+    }
 
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      objectToShare.url
+      url
     )}`
-
     window.open(shareUrl, '_blank', 'noopener,noreferrer')
-  } catch (error) {
-    console.log(error)
-  }
-}
-
-const shareToX = () => {
-  let objectToShare = generateUrlToShare()
-
-  try {
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-        objectToShare.quote
-      )}`
-    )
-  } catch (error) {
-    console.log(error)
-  }
-}
-
-const shareToLine = () => {
-  let objectToShare = generateUrlToShare()
-  try {
-    const textToShare = objectToShare?.quote || objectToShare?.url || ''
-    if (!textToShare) return
-
-    const shareUrl = `https://line.me/R/share?text=${encodeURIComponent(textToShare)}`
-    window.open(shareUrl, '_blank')
   } catch (error) {
     console.log(error)
   }

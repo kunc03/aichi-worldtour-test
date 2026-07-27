@@ -246,24 +246,12 @@
           preload
         />
         <img
-          :src="line"
-          alt="line"
+          :src="shareIcon"
+          alt="share"
+          width="20"
+          height="20"
           class="cursor-pointer size-5"
-          @click="share('line')"
-          preload
-        />
-        <img
-          :src="x"
-          alt="x"
-          class="cursor-pointer size-5"
-          @click="share('x')"
-          preload
-        />
-        <img
-          :src="facebook"
-          alt="facebook"
-          class="cursor-pointer size-5"
-          @click="share('facebook')"
+          @click="shareGeneral"
           preload
         />
       </div>
@@ -291,10 +279,8 @@ import { resolveColors, hexToRgb, distance } from '~/utils/colorEffects'
 import { generateCardParticles } from '~/utils/particleGenerator'
 import duck from '~/assets/images/duck.svg'
 import download from '~/assets/images/download.svg'
-import facebook from '~/assets/images/facebook.svg'
+import shareIcon from '~/assets/images/share.svg'
 import check from '~/assets/images/check.svg'
-import line from '~/assets/images/line.svg'
-import x from '~/assets/images/x.svg'
 import instagram from '~/assets/images/instagram.png'
 import tiktok from '~/assets/images/tiktok.png'
 import { useRoute } from 'nuxt/app'
@@ -539,24 +525,13 @@ const share = (type) => {
     case 'image':
       downloadImage()
       break
+    case 'general':
     case 'facebook':
-      shareToFacebook()
-      break
-    case 'x':
-      shareToX()
-      break
-    case 'line':
-      shareToLine()
-      break
-
     default:
+      shareGeneral()
       break
   }
 }
-
-const isIOSDevice = () =>
-  typeof navigator !== 'undefined' &&
-  /iPhone|iPad|iPod/i.test(navigator.userAgent)
 
 const generateUrlToShare = () => {
   const formatQuote = stripHtml(
@@ -592,16 +567,34 @@ const generateUrlToShare = () => {
   }
 }
 
-const shareToFacebook = () => {
+const shareGeneral = async () => {
   try {
     if (isFetching.value || !historyDetailData.value) {
-      console.warn('[FB Share] Data detail history masih dimuat')
+      console.warn('[General Share] Data detail history masih dimuat')
       return
     }
 
-    const { url } = generateUrlToShare()
+    const { url, quote } = generateUrlToShare()
 
-    if (!url) return console.warn('[FB Share] No URL to share')
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Gacharary',
+          text: quote || '',
+          url: url || (typeof window !== 'undefined' ? window.location.href : ''),
+        })
+        return
+      } catch (shareErr) {
+        if (shareErr.name === 'AbortError') return
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url)
+      return
+    }
+
+    if (!url) return console.warn('[General Share] No URL to share')
 
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
       url
@@ -609,45 +602,7 @@ const shareToFacebook = () => {
 
     window.open(shareUrl, '_blank', 'noopener,noreferrer')
   } catch (error) {
-    console.error('[FB Share] Error:', error)
-  }
-}
-
-const shareToX = () => {
-  try {
-    const { quote, url } = generateUrlToShare()
-    const message = `${quote}\n${url}`
-
-    if (!message.trim()) return console.warn('No message to share')
-
-    const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      message
-    )}`
-    window.open(shareUrl, '_blank')
-  } catch (error) {
-    console.error('Error sharing to X:', error)
-  }
-}
-
-const shareToLine = () => {
-  try {
-    const objectToShare = generateUrlToShare()
-    const message = objectToShare?.quote ?? ''
-    const url = objectToShare?.url ?? ''
-
-    if (!message && !url) {
-      console.warn('No message or URL to share')
-      return
-    }
-
-    const combinedText = message && url ? `${message}\n${url}` : (message || url)
-
-    const shareUrl = `https://line.me/R/share?text=${encodeURIComponent(
-      combinedText
-    )}`
-    window.open(shareUrl, '_blank')
-  } catch (error) {
-    console.error('Error sharing to LINE:', error)
+    console.error('[General Share] Error:', error)
   }
 }
 
