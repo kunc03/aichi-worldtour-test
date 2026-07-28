@@ -248,9 +248,9 @@
         <img
           :src="shareIcon"
           alt="share"
-          width="20"
-          height="20"
-          class="cursor-pointer size-5"
+          width="18"
+          height="18"
+          class="cursor-pointer size-[18px]"
           @click="shareGeneral"
           preload
         />
@@ -499,24 +499,32 @@ function stripHtml(html = '') {
 }
 
 const updateMetaHead = () => {
-  const title = settings.value?.global?.ogp?.title || process.env.META_TITLE
-  const description =
+  const rawTitle =
+    historyDetailData.value?.character_name ||
+    settings.value?.global?.ogp?.title ||
+    process.env.META_TITLE
+  const rawDescription =
+    stripHtml(historyDetailData.value?.character_description) ||
     stripHtml(settings.value?.global?.ogp?.description) ||
     process.env.META_DESCRIPTION
-  const image = settings.value?.global?.ogp?.image || process.env.META_IMAGE
+
+  const fullTitle =
+    rawTitle && rawDescription
+      ? `${rawTitle} - ${rawDescription}`
+      : rawTitle || rawDescription || ''
 
   useSeoMeta({
-    title,
-    description,
-    ogTitle: title,
-    ogDescription: description,
-    ogImage: image,
+    title: fullTitle,
+    description: rawDescription,
+    ogTitle: fullTitle,
+    ogDescription: rawDescription,
+    ogImage: settings.value?.global?.ogp?.image || process.env.META_IMAGE,
     ogUrl: url || process.env.META_URL,
     ogType: 'website',
     twitterCard: 'summary_large_image',
-    twitterTitle: title,
-    twitterDescription: description,
-    twitterImage: image,
+    twitterTitle: fullTitle,
+    twitterDescription: rawDescription,
+    twitterImage: settings.value?.global?.ogp?.image || process.env.META_IMAGE,
   })
 }
 

@@ -59,9 +59,9 @@
             <img
               :src="shareIcon"
               alt="share"
-              width="24"
-              height="24"
-              class="cursor-pointer size-6"
+              width="18"
+              height="18"
+              class="cursor-pointer size-[18px]"
               @click="shareGeneral"
               preload
             />
@@ -198,8 +198,13 @@ function stripHtml(html) {
 }
 
 const cleanDescription = stripHtml(description)
+const ogpTitle = settings.value?.global?.ogp?.title || ''
+const fullQuoteText =
+  ogpTitle && cleanDescription
+    ? `${ogpTitle} - ${cleanDescription}`
+    : ogpTitle || cleanDescription || ''
 
-const quote = cleanDescription + ' ' + url
+const quote = fullQuoteText ? `${fullQuoteText} ${url}` : url
 
 const getSlugFromValidPassword = () => {
   const storedData = useCookie('VALID_PASSWORD')
@@ -300,16 +305,10 @@ const openLink = (url) => {
 const share = (type) => {
   switch (type) {
     case 'facebook':
-      shareToFacebook()
-      break
     case 'x':
-      shareToX()
-      break
     case 'line':
-      shareToLine()
-      break
-
     default:
+      shareGeneral()
       break
   }
 }
@@ -365,10 +364,12 @@ const shareGeneral = async () => {
     const { url, quote } = objectToShare || {}
     if (!url) return
 
+    const shareTitle = fullQuoteText || 'Gacharary'
+
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Gacharary',
+          title: shareTitle,
           text: quote || '',
           url: url || (typeof window !== 'undefined' ? window.location.href : ''),
         })
