@@ -9,12 +9,32 @@ Aplikasi ini dioptimalkan sepenuhnya untuk tampilan mobile dan integrasi *in-app
 ## 🚀 Fitur Utama
 
 - 🎮 **Game Gacha / Spin**: Mekanisme undian karakter interaktif dengan animasi putaran halus dan sistem keamanan *double-trigger prevention*.
+- 🆔 **Guest ID & Auto-Claim System**: Automatic tracking of unauthenticated guest sessions via a centralized `guest_id` permanently stored in `localStorage` & Cookie (10-year expiration). Guest gacha rewards and activities are automatically claimed (*auto-claim*) and linked to the user account upon Login or Registration.
 - 📊 **Interactive Dashboard**: Tampilan grid dinamis untuk memantau koleksi karakter, level saat ini, serta akumulasi EXP rewards secara real-time yang dapat ditampilkan secara dinamis.
 - 📢 **Social Sharing (SSR Optimized)**: Halaman berbagi (share page) yang dioptimalkan dengan Server-Side Rendering (SSR) untuk mendukung penayangan metadata Open Graph (OG) yang dinamis pada platform seperti Facebook.
 - 🗺️ **Peta Interaktif (Mapbox GL)**: Peta kustom terintegrasi untuk melacak lokasi acara dan titik tur di wilayah Aichi.
 - 🎫 **Sistem Klaim & Redeem**: Alur penukaran voucher hadiah yang aman, didukung dengan pemindaian barcode/QR code.
 - 🌐 **Dukungan Multi-bahasa (i18n)**: Lokalisasi konten dinamis sesuai preferensi pengguna.
 - 📱 **Mobile & WebView Optimized**: Penanganan khusus untuk mendeteksi bounce-scroll iOS, penyesuaian area aman layar (*safe area*), serta penanganan autoplay video pada berbagai browser eksternal.
+
+---
+
+## 🆔 Guest ID Architecture & Mechanism
+
+The application utilizes a **centralized Guest ID system** to track and secure guest user activities prior to registration or login:
+
+1. **Initialization & Persistence (`useGuestId.ts`)**:
+   - `guest_id` is dual-stored in `localStorage` (key: `GUEST_ID`) and Cookie (10-year expiration).
+   - Features *auto-recovery*: if `localStorage` is cleared by the user, the system automatically restores `guest_id` from Cookie back to `localStorage`.
+   - If no `guest_id` exists, the system automatically fetches a new one via `POST /gacha/guest-id` during initial page load (`setup.global.ts`) or prior to Gacha spins (`useGachaStore.ts`).
+
+2. **Automatic Global Injection (`useFetchApi.ts`)**:
+   - **HTTP Header**: Automatically attaches `X-Guest-ID` to every API request.
+   - **Query Params**: Automatically appends `guest_id` to all `GET` requests.
+   - **Body Payload**: Automatically merges `guest_id` into all `POST`, `PUT`, and `PATCH` request payloads.
+
+3. **Logout Protection**:
+   - `GUEST_ID` is whitelisted during local storage cleanup (`clearLocalStorageExcept`), ensuring `guest_id` is **never removed** during user logout.
 
 ---
 
