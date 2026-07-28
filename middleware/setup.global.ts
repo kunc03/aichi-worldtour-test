@@ -12,6 +12,9 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
       settings.value = data
     }
     if (import.meta.client) {
+      const { fetchOrCreateGuestId } = useGuestId()
+      fetchOrCreateGuestId()
+
       if (settings.value?.global?.ogp?.favicon) {
         cacheFavicon(settings.value.global.ogp.favicon)
       }

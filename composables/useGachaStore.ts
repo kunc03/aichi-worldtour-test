@@ -103,6 +103,8 @@ const useGachaStore = defineStore('useGachaStore', () => {
 
   const loadGachaData = async (slugRaw: string, isExternal: boolean, queryParams?: any) => {
     const { encryptData, decryptData } = useEncryption()
+    const { fetchOrCreateGuestId } = useGuestId()
+    await fetchOrCreateGuestId()
     const TOKEN = useCookie('TOKEN')
     const USER = useCookie('USER')
     const settings = useState<any>('settings')

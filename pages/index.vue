@@ -259,7 +259,9 @@ onMounted(async () => {
   const hash = window.location.hash
 
   const clearSession = () => {
+    const guestId = localStorage.getItem('GUEST_ID')
     localStorage.clear()
+    if (guestId) localStorage.setItem('GUEST_ID', guestId)
     sessionStorage.clear()
     TOKEN.value = null
     USER.value = null

@@ -322,7 +322,7 @@ const clearLocalStorageExcept = (whitelist) => {
 const logout = async () => {
   try {
     const { data, status } = await useFetchApi('POST', 'logout')
-    const WHITELIST_LOCAL = ['loginForm']
+    const WHITELIST_LOCAL = ['loginForm', 'GUEST_ID']
 
     clearLocalStorageExcept(WHITELIST_LOCAL)
     sessionStorage.clear()
