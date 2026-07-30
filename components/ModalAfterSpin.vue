@@ -147,8 +147,6 @@
       </div>
     </template>
   </Dialog>
-
-  <ModalLogin v-model="modalLogin" />
 </template>
 
 <script setup>
@@ -170,10 +168,9 @@ const props = defineProps({
   pointCategoryIsFail: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['update:visible', 'closeModalLogin'])
+const emit = defineEmits(['update:visible', 'closeModalLogin', 'openModalLogin'])
 
 const route = useRoute()
-const modalLogin = ref(false)
 
 const { decryptData } = useEncryption()
 const { setSourceFrom } = useRegister()
@@ -303,8 +300,7 @@ const handleToRegister = async () => {
 const handleToLogin = () => {
   setSourceFrom('spin')
   handleCloseDialog()
-  modalLogin.value = true
-  emit('closeModalLogin')
+  emit('openModalLogin')
 }
 
 const openLink = (url) => {

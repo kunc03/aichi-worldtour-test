@@ -419,6 +419,7 @@
     :popup-image="popupImage"
     :point-category-is-fail="pointCategoryIsFail"
     @closeModalLogin="handleCloseModalLogin"
+    @openModalLogin="handleOpenModalLogin"
   />
 
   <ModalLogin v-model="modalLogin" />
@@ -1308,6 +1309,7 @@ const { encryptData, decryptData } = useEncryption()
 const { t } = useI18n()
 
 const handleCloseModalLogin = () => (modalLogin.value = false)
+const handleOpenModalLogin = () => (modalLogin.value = true)
 
 const handleButton = async () => {
   const showVideo =
@@ -1344,12 +1346,12 @@ const handleGoToPoint = async () => {
   } else {
     const afterGacha = gacha.value?.after_gacha_screen
 
-    if (afterGacha?.option === '3') {
-      modalLogin.value = true
-    }
-
     if (!TOKEN.value && !USER.value) {
-      handleShowDialog()
+      if (afterGacha?.option === '3') {
+        modalLogin.value = true
+      } else {
+        handleShowDialog()
+      }
     } else {
       await navigateTo('/dashboard')
     }
@@ -1367,6 +1369,7 @@ const handleBtnIntroduce = () => {
 
 
 const handleKeydown = (event) => {
+  if (hasModal.value || modalLogin.value) return
   if (event.key === 'Enter') {
     handleButton()
   }

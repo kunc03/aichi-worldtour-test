@@ -182,7 +182,7 @@ import arrow from '~/assets/images/arrow.svg'
 import { useRouter } from 'vue-router'
 import { store } from '~/stores/dashboard.js'
 import close from '~/assets/images/close.svg'
-import expPrize from '~/assets/icons/exp-prize.png'
+import expPrize from '~/assets/icons/exp-prize.png?url'
 
 import 'swiper/css'
 import 'swiper/css/pagination'

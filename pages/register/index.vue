@@ -890,7 +890,7 @@ const saveSpin = async () => {
     const spinTypeState = useState('spin_type')
     const currentSpinType = data?.spin_type ?? spinTypeState?.value ?? ''
 
-    sessionStorage.setItem('IS_ALREADY_SPIN', String(data?.is_already_spin ?? 'true'))
+    sessionStorage.setItem('IS_ALREADY_SPIN', String(data?.is_already_spin ?? 'false'))
     sessionStorage.setItem('SPIN_TYPE', String(currentSpinType))
     sessionStorage.setItem(
       'READY_SPIN_AFTER_DATE',

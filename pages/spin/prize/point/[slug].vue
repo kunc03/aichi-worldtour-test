@@ -74,6 +74,7 @@
       :popup-image="popupImage"
       :point-category-is-fail="pointCategoryIsFail"
       @closeModalLogin="handleCloseModalLogin"
+      @openModalLogin="handleOpenModalLogin"
     />
     <ModalLogin v-model="modalLogin" />
   </div>
@@ -143,6 +144,7 @@ const showPointTitle = computed(() => {
 const { t } = useI18n()
 
 const handleCloseModalLogin = () => (modalLogin.value = false)
+const handleOpenModalLogin = () => (modalLogin.value = true)
 
 definePageMeta({
   middleware: 'valid-password',
@@ -174,7 +176,7 @@ const handleButton = async () => {
 }
 
 const handleKeydown = (event) => {
-  if (hasModal.value) return
+  if (hasModal.value || modalLogin.value) return
   if (event.key === 'Enter') {
     handleButton()
   }

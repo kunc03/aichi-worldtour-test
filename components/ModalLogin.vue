@@ -333,10 +333,12 @@ const handleSubmit = async () => {
 
     await navigateTo('/dashboard', { replace: true })
   } catch (error) {
-    errorStatus.value = error._data?.data?.type
+    errorStatus.value = error?._data?.data?.type || error?.data?.data?.type
 
     errorMessages.value = [
-      settings.value?.register_login?.registration_login_pop_up?.warning_text ||
+      error?._data?.message ||
+        error?.data?.message ||
+        settings.value?.register_login?.registration_login_pop_up?.warning_text ||
         t('loginFailed'),
     ]
 
@@ -510,16 +512,21 @@ const handleAction = (action) => {
 
 const handleKeydown = (event) => {
   if (event.key !== 'Enter') return
+  if (!props.modelValue) return
 
-  event.preventDefault()
-  event.stopPropagation()
+  if (isErrorMessage.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    isErrorMessage.value = false
+    return
+  }
 
   if (
-    props.modelValue === true &&
     isValidInput.value &&
-    !isLoading.value &&
-    !isErrorMessage.value
+    !isLoading.value
   ) {
+    event.preventDefault()
+    event.stopPropagation()
     handleSubmit()
   }
 }

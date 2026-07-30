@@ -114,6 +114,7 @@
       :popup-image="popupImage"
       :point-category-is-fail="pointCategoryIsFail"
       @closeModalLogin="handleCloseModalLogin"
+      @openModalLogin="handleOpenModalLogin"
     />
     <ModalLogin v-model="modalLogin" />
   </div>
@@ -184,6 +185,7 @@ const showPointTitle = computed(() => {
 const { t } = useI18n()
 
 const handleCloseModalLogin = () => (modalLogin.value = false)
+const handleOpenModalLogin = () => (modalLogin.value = true)
 
 definePageMeta({
   middleware: 'valid-password',
@@ -203,19 +205,19 @@ const reportMultipleSpin = async ({ gift_id, character_id, location_id }) => {
 const handleButton = async () => {
   const afterGacha = gacha.value?.after_gacha_screen
 
-  if (afterGacha?.option === '3') {
-    modalLogin.value = true
-  }
-
   if (!TOKEN.value && !USER.value) {
-    handleShowDialog()
+    if (afterGacha?.option === '3') {
+      modalLogin.value = true
+    } else {
+      handleShowDialog()
+    }
   } else {
     await navigateTo('/dashboard')
   }
 }
 
 const handleKeydown = (event) => {
-  if (hasModal.value) return
+  if (hasModal.value || modalLogin.value) return
   if (event.key === 'Enter') {
     handleButton()
   }
