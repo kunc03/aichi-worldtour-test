@@ -246,6 +246,20 @@
           preload
         />
         <img
+          :src="line"
+          alt="line"
+          class="cursor-pointer size-[22px]"
+          @click="share('line')"
+          preload
+        />
+        <img
+          :src="x"
+          alt="x"
+          class="cursor-pointer size-[22px]"
+          @click="share('x')"
+          preload
+        />
+        <img
           :src="shareIcon"
           alt="share"
           width="18"
@@ -279,6 +293,9 @@ import { resolveColors, hexToRgb, distance } from '~/utils/colorEffects'
 import { generateCardParticles } from '~/utils/particleGenerator'
 import duck from '~/assets/images/duck.svg'
 import download from '~/assets/images/download.svg'
+import facebook from '~/assets/images/facebook.svg'
+import line from '~/assets/images/line.svg'
+import x from '~/assets/images/x.svg'
 import shareIcon from '~/assets/images/share.svg'
 import check from '~/assets/images/check.svg'
 import instagram from '~/assets/images/instagram.png'
@@ -529,12 +546,30 @@ const updateMetaHead = () => {
 }
 
 const share = (type) => {
+  const { url, quote } = generateUrlToShare()
+  const targetUrl = url || (typeof window !== 'undefined' ? window.location.href : '')
+  const shareText = quote || ''
+
   switch (type) {
     case 'image':
       downloadImage()
       break
+    case 'line': {
+      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}`
+      window.open(lineUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'x': {
+      const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(targetUrl)}`
+      window.open(xUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'facebook': {
+      const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`
+      window.open(fbUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
     case 'general':
-    case 'facebook':
     default:
       shareGeneral()
       break

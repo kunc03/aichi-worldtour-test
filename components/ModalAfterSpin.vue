@@ -57,6 +57,27 @@
               <div class="triangle-inner"></div>
             </div>
             <img
+              :src="download"
+              alt="download"
+              class="cursor-pointer size-5"
+              @click="share('image')"
+              preload
+            />
+            <img
+              :src="line"
+              alt="line"
+              class="cursor-pointer size-[22px]"
+              @click="share('line')"
+              preload
+            />
+            <img
+              :src="x"
+              alt="x"
+              class="cursor-pointer size-[22px]"
+              @click="share('x')"
+              preload
+            />
+            <img
               :src="shareIcon"
               alt="share"
               width="18"
@@ -141,6 +162,8 @@
 
 <script setup>
 import download from '~/assets/images/download.svg'
+import line from '~/assets/images/line.svg'
+import x from '~/assets/images/x.svg'
 import shareIcon from '~/assets/images/share.svg'
 
 const props = defineProps({
@@ -302,11 +325,50 @@ const openLink = (url) => {
   window.open(url.value, '_blank')
 }
 
+const downloadImage = async () => {
+  try {
+    const imageUrl = handleImageAfterGacha(afterGacha.value?.data)
+    if (!imageUrl) return
+    const response = await fetch(imageUrl)
+    const blob = await response.blob()
+    const link = document.createElement('a')
+    const fileName = (detailCharacter.value?.character_name || 'gacha_character') + '.png'
+    link.href = URL.createObjectURL(blob)
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(link.href)
+  } catch (error) {
+    console.error('Error downloading the image:', error)
+  }
+}
+
 const share = (type) => {
+  let objectToShare = generateUrlToShare()
+  const { url, quote } = objectToShare || {}
+  const targetUrl = url || (typeof window !== 'undefined' ? window.location.href : '')
+  const shareText = quote || ''
+
   switch (type) {
-    case 'facebook':
-    case 'x':
-    case 'line':
+    case 'image':
+      downloadImage()
+      break
+    case 'line': {
+      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}`
+      window.open(lineUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'x': {
+      const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(targetUrl)}`
+      window.open(xUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'facebook': {
+      const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`
+      window.open(fbUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
     default:
       shareGeneral()
       break

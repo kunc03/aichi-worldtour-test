@@ -22,8 +22,8 @@ export const store = reactive({
       } else {
         footer_point = data.point ?? 0
       }
-      this.footer_point = String(footer_point).padStart(1, '0')
-      this.point = String(data.point).padStart(1, '0')
+      this.footer_point = String(footer_point).padStart(2, '0')
+      this.point = String(data.point).padStart(2, '0')
       this.level = data.current_level !== undefined ? data.current_level : null
       this.exp = data.remaining_exp !== undefined ? data.remaining_exp : null
     } catch (error) {
