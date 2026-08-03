@@ -355,8 +355,14 @@ const share = (type) => {
       downloadImage()
       break
     case 'line': {
-      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}`
-      window.open(lineUrl, '_blank', 'noopener,noreferrer')
+      const textParam = shareText ? `&text=${encodeURIComponent(shareText)}` : ''
+      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}${textParam}`
+      const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+      if (isMobile) {
+        window.location.href = lineUrl
+      } else {
+        window.open(lineUrl, '_blank', 'noopener,noreferrer')
+      }
       break
     }
     case 'x': {
