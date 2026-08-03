@@ -309,8 +309,21 @@ const background = computed(() => {
 
 const favicon = computed(() => settings.value?.global?.ogp?.favicon)
 
+const shareTitle = computed(() => {
+  const name = shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title || ''
+  const desc =
+    stripHtml(shareDetailData.value?.character_description) ||
+    stripHtml(settings.value?.global?.ogp?.description) ||
+    description ||
+    ''
+  if (name && desc) {
+    return `${name} - ${desc}`
+  }
+  return name || desc || title || ''
+})
+
 useHead({
-  title: computed(() => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title),
+  title: shareTitle,
   meta: [
     {
       name: 'description',
@@ -326,9 +339,7 @@ useHead({
     { property: 'og:type', content: 'website' },
     {
       property: 'og:title',
-      content: computed(
-        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title
-      ),
+      content: shareTitle,
     },
     {
       property: 'og:description',
@@ -356,9 +367,7 @@ useHead({
     { name: 'twitter:card', content: 'summary_large_image' },
     {
       name: 'twitter:title',
-      content: computed(
-        () => shareDetailData.value?.character_name || settings.value?.global?.ogp?.title || title
-      ),
+      content: shareTitle,
     },
     {
       name: 'twitter:description',

@@ -57,24 +57,33 @@
               <div class="triangle-inner"></div>
             </div>
             <img
+              :src="download"
+              alt="download"
+              class="cursor-pointer size-5"
+              @click="share('image')"
+              preload
+            />
+            <img
               :src="line"
               alt="line"
-              class="cursor-pointer size-6"
+              class="cursor-pointer size-[22px]"
               @click="share('line')"
               preload
             />
             <img
               :src="x"
               alt="x"
-              class="cursor-pointer size-6"
+              class="cursor-pointer size-[22px]"
               @click="share('x')"
               preload
             />
             <img
-              :src="facebook"
-              alt="facebook"
-              class="cursor-pointer size-6"
-              @click="share('facebook')"
+              :src="shareIcon"
+              alt="share"
+              width="18"
+              height="18"
+              class="cursor-pointer size-[18px]"
+              @click="shareGeneral"
               preload
             />
           </div>
@@ -153,9 +162,9 @@
 
 <script setup>
 import download from '~/assets/images/download.svg'
-import facebook from '~/assets/images/facebook.svg'
 import line from '~/assets/images/line.svg'
 import x from '~/assets/images/x.svg'
+import shareIcon from '~/assets/images/share.svg'
 
 const props = defineProps({
   visible: {
@@ -212,8 +221,13 @@ function stripHtml(html) {
 }
 
 const cleanDescription = stripHtml(description)
+const ogpTitle = settings.value?.global?.ogp?.title || ''
+const fullQuoteText =
+  ogpTitle && cleanDescription
+    ? `${ogpTitle} - ${cleanDescription}`
+    : ogpTitle || cleanDescription || ''
 
-const quote = cleanDescription + ' ' + url
+const quote = fullQuoteText ? `${fullQuoteText} ${url}` : url
 
 const getSlugFromValidPassword = () => {
   const storedData = useCookie('VALID_PASSWORD')
@@ -311,19 +325,52 @@ const openLink = (url) => {
   window.open(url.value, '_blank')
 }
 
-const share = (type) => {
-  switch (type) {
-    case 'facebook':
-      shareToFacebook()
-      break
-    case 'x':
-      shareToX()
-      break
-    case 'line':
-      shareToLine()
-      break
+const downloadImage = async () => {
+  try {
+    const imageUrl = handleImageAfterGacha(afterGacha.value?.data)
+    if (!imageUrl) return
+    const response = await fetch(imageUrl)
+    const blob = await response.blob()
+    const link = document.createElement('a')
+    const fileName = (detailCharacter.value?.character_name || 'gacha_character') + '.png'
+    link.href = URL.createObjectURL(blob)
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(link.href)
+  } catch (error) {
+    console.error('Error downloading the image:', error)
+  }
+}
 
+const share = (type) => {
+  let objectToShare = generateUrlToShare()
+  const { url, quote } = objectToShare || {}
+  const targetUrl = url || (typeof window !== 'undefined' ? window.location.href : '')
+  const shareText = quote || ''
+
+  switch (type) {
+    case 'image':
+      downloadImage()
+      break
+    case 'line': {
+      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}`
+      window.open(lineUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'x': {
+      const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(targetUrl)}`
+      window.open(xUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
+    case 'facebook': {
+      const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`
+      window.open(fbUrl, '_blank', 'noopener,noreferrer')
+      break
+    }
     default:
+      shareGeneral()
       break
   }
 }
@@ -351,41 +398,58 @@ const generateUrlToShare = () => {
   return objectToShare
 }
 
-const shareToFacebook = () => {
+const fetchImageFile = async (imageUrl) => {
+  if (!imageUrl) return null
+  try {
+    const response = await fetch(imageUrl)
+    if (!response.ok) return null
+    const blob = await response.blob()
+
+    let fileName = imageUrl.split('/').pop()?.split('?')[0] || 'share_image'
+    const mimeType = blob.type || 'image/jpeg'
+    const ext = mimeType.split('/')[1] || 'jpg'
+
+    if (!fileName.includes('.')) {
+      fileName = `${fileName}.${ext}`
+    }
+
+    return new File([blob], fileName, { type: mimeType })
+  } catch (err) {
+    console.warn('[fetchImageFile] Failed to fetch image for share:', err)
+    return null
+  }
+}
+
+const shareGeneral = async () => {
   let objectToShare = generateUrlToShare()
   try {
-    if (!objectToShare?.url) return
+    const { url, quote } = objectToShare || {}
+    if (!url) return
+
+    const shareTitle = fullQuoteText || 'Gacharary'
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: quote || '',
+          url: url || (typeof window !== 'undefined' ? window.location.href : ''),
+        })
+        return
+      } catch (shareErr) {
+        if (shareErr.name === 'AbortError') return
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url)
+      return
+    }
 
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-      objectToShare.url
+      url
     )}`
-
-    window.open(shareUrl, '_blank')
-  } catch (error) {
-    console.log(error)
-  }
-}
-
-const shareToX = () => {
-  let objectToShare = generateUrlToShare()
-
-  try {
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-        objectToShare.quote
-      )}`
-    )
-  } catch (error) {
-    console.log(error)
-  }
-}
-
-const shareToLine = () => {
-  let objectToShare = generateUrlToShare()
-  try {
-    window.open(
-      `https://line.me/R/msg/text/?${encodeURIComponent(objectToShare.quote)}`
-    )
+    window.open(shareUrl, '_blank', 'noopener,noreferrer')
   } catch (error) {
     console.log(error)
   }

@@ -15,8 +15,7 @@
     <div
       v-for="star in filteredStars"
       :key="star.id"
-      class="absolute pointer-events-none particle-container"
-      :class="star.group === 'tiny' ? '' : 'animate-star-entrance'"
+      class="absolute pointer-events-none particle-container animate-star-entrance"
       :style="star.outerStyle"
     >
       <!-- Background Radial Glow with screen blend -->
@@ -315,6 +314,68 @@ const filteredStars = computed(() => {
 }
 .animate-fore-sparkle {
   animation: foreSparkle 1.8s ease-in-out infinite;
+}
+
+/* Twinkle & Pulse (Scale + Opacity) */
+@keyframes twinklePulse {
+  0%, 100% {
+    opacity: 0.1;
+    transform: scale(0.5) translate(0, 0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) translate(var(--drift-x, -3px), var(--drift-y, 3px)) rotate(var(--drift-rotate, 10deg));
+  }
+}
+.animate-twinkle-pulse {
+  animation: twinklePulse 2s ease-in-out infinite;
+}
+
+/* Fast Shimmer (Rapid blinking + subtle scale) */
+@keyframes fastShimmer {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.8) translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translate(var(--drift-x, 2px), var(--drift-y, -2px));
+  }
+}
+.animate-fast-shimmer {
+  animation: fastShimmer 1.1s ease-in-out infinite;
+}
+
+/* Slow Grow & Fade (Slow scale pulse + slow opacity) */
+@keyframes slowGrowFade {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.4) translate(0, 0);
+  }
+  40%, 60% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.15) translate(var(--drift-x, -2px), var(--drift-y, 2px));
+  }
+}
+.animate-slow-grow-fade {
+  animation: slowGrowFade 3.2s ease-in-out infinite;
+}
+
+/* Back Sparkle */
+@keyframes backSparkle {
+  0%, 100% {
+    opacity: 0.1;
+    transform: scale(0.6) translate(0, 0);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1) translate(var(--drift-x, -2px), var(--drift-y, -2px));
+  }
+}
+.animate-back-sparkle {
+  animation: backSparkle 3.5s ease-in-out infinite;
 }
 
 /* Background Soft Bokeh / Dust: Slowly float upwards & fade with horizontal wander */

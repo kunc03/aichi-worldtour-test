@@ -1,0 +1,19 @@
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <mask id="share-line-mask">
+      <rect width="30" height="30" fill="white"/>
+      <circle cx="8" cy="15" r="2.7" fill="black"/>
+      <circle cx="22" cy="6.5" r="2.7" fill="black"/>
+      <circle cx="22" cy="23.5" r="2.7" fill="black"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#share-line-mask)">
+    <line x1="8" y1="15" x2="22" y2="6.5" stroke="#616161" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="8" y1="15" x2="22" y2="23.5" stroke="#616161" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <circle cx="8" cy="15" r="4" stroke="#616161" stroke-width="2.6" fill="none"/>
+  <circle cx="22" cy="6.5" r="4" stroke="#616161" stroke-width="2.6" fill="none"/>
+  <circle cx="22" cy="23.5" r="4" stroke="#616161" stroke-width="2.6" fill="none"/>
+</svg>

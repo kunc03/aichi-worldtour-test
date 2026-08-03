@@ -248,22 +248,24 @@
         <img
           :src="line"
           alt="line"
-          class="cursor-pointer size-5"
+          class="cursor-pointer size-[22px]"
           @click="share('line')"
           preload
         />
         <img
           :src="x"
           alt="x"
-          class="cursor-pointer size-5"
+          class="cursor-pointer size-[22px]"
           @click="share('x')"
           preload
         />
         <img
-          :src="facebook"
-          alt="facebook"
-          class="cursor-pointer size-5"
-          @click="share('facebook')"
+          :src="shareIcon"
+          alt="share"
+          width="18"
+          height="18"
+          class="cursor-pointer size-[18px]"
+          @click="shareGeneral"
           preload
         />
       </div>
@@ -292,9 +294,10 @@ import { generateCardParticles } from '~/utils/particleGenerator'
 import duck from '~/assets/images/duck.svg'
 import download from '~/assets/images/download.svg'
 import facebook from '~/assets/images/facebook.svg'
-import check from '~/assets/images/check.svg'
 import line from '~/assets/images/line.svg'
 import x from '~/assets/images/x.svg'
+import shareIcon from '~/assets/images/share.svg'
+import check from '~/assets/images/check.svg'
 import instagram from '~/assets/images/instagram.png'
 import tiktok from '~/assets/images/tiktok.png'
 import { useRoute } from 'nuxt/app'
@@ -513,50 +516,65 @@ function stripHtml(html = '') {
 }
 
 const updateMetaHead = () => {
-  const title = settings.value?.global?.ogp?.title || process.env.META_TITLE
-  const description =
+  const rawTitle =
+    historyDetailData.value?.character_name ||
+    settings.value?.global?.ogp?.title ||
+    process.env.META_TITLE
+  const rawDescription =
+    stripHtml(historyDetailData.value?.character_description) ||
     stripHtml(settings.value?.global?.ogp?.description) ||
     process.env.META_DESCRIPTION
-  const image = settings.value?.global?.ogp?.image || process.env.META_IMAGE
+
+  const fullTitle =
+    rawTitle && rawDescription
+      ? `${rawTitle} - ${rawDescription}`
+      : rawTitle || rawDescription || ''
 
   useSeoMeta({
-    title,
-    description,
-    ogTitle: title,
-    ogDescription: description,
-    ogImage: image,
+    title: fullTitle,
+    description: rawDescription,
+    ogTitle: fullTitle,
+    ogDescription: rawDescription,
+    ogImage: settings.value?.global?.ogp?.image || process.env.META_IMAGE,
     ogUrl: url || process.env.META_URL,
     ogType: 'website',
     twitterCard: 'summary_large_image',
-    twitterTitle: title,
-    twitterDescription: description,
-    twitterImage: image,
+    twitterTitle: fullTitle,
+    twitterDescription: rawDescription,
+    twitterImage: settings.value?.global?.ogp?.image || process.env.META_IMAGE,
   })
 }
 
 const share = (type) => {
+  const { url, quote } = generateUrlToShare()
+  const targetUrl = url || (typeof window !== 'undefined' ? window.location.href : '')
+  const shareText = quote || ''
+
   switch (type) {
     case 'image':
       downloadImage()
       break
-    case 'facebook':
-      shareToFacebook()
+    case 'line': {
+      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}`
+      window.open(lineUrl, '_blank', 'noopener,noreferrer')
       break
-    case 'x':
-      shareToX()
+    }
+    case 'x': {
+      const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(targetUrl)}`
+      window.open(xUrl, '_blank', 'noopener,noreferrer')
       break
-    case 'line':
-      shareToLine()
+    }
+    case 'facebook': {
+      const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`
+      window.open(fbUrl, '_blank', 'noopener,noreferrer')
       break
-
+    }
+    case 'general':
     default:
+      shareGeneral()
       break
   }
 }
-
-const isIOSDevice = () =>
-  typeof navigator !== 'undefined' &&
-  /iPhone|iPad|iPod/i.test(navigator.userAgent)
 
 const generateUrlToShare = () => {
   const formatQuote = stripHtml(
@@ -574,33 +592,7 @@ const generateUrlToShare = () => {
       historyDetailData.value?.store_id ??
       'unknown'
 
-    // Domain resolution with local dev fallback to public APP_URL / META_URL
-    let rawDomain = ''
-    if (typeof window !== 'undefined') {
-      const hostname = window.location.hostname
-      const isLocalHost =
-        hostname === 'localhost' ||
-        hostname === '127.0.0.1' ||
-        hostname.startsWith('192.168.') ||
-        hostname.endsWith('.local')
-
-      if (!isLocalHost && window.location.origin) {
-        rawDomain = window.location.origin
-      }
-    }
-
-    if (!rawDomain) {
-      rawDomain =
-        config.public.APP_URL ||
-        config.public.META_URL ||
-        url ||
-        'https://758rally.dela-kuji.jp'
-    }
-
-    let domain = rawDomain?.trim() || ''
-    if (domain && !/^https?:\/\//i.test(domain)) {
-      domain = `https://${domain}`
-    }
+    let domain = typeof window !== 'undefined' ? window.location.origin : (url || '')
     domain = domain.replace(/\/+$/, '')
 
     const shareUrl = `${domain}/share/${characterId}/${locationId}`
@@ -618,62 +610,42 @@ const generateUrlToShare = () => {
   }
 }
 
-const shareToFacebook = () => {
+const shareGeneral = async () => {
   try {
     if (isFetching.value || !historyDetailData.value) {
-      console.warn('[FB Share] Data detail history masih dimuat')
+      console.warn('[General Share] Data detail history masih dimuat')
       return
     }
 
-    const { url } = generateUrlToShare()
+    const { url, quote } = generateUrlToShare()
 
-    if (!url) return console.warn('[FB Share] No URL to share')
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Gacharary',
+          text: quote || '',
+          url: url || (typeof window !== 'undefined' ? window.location.href : ''),
+        })
+        return
+      } catch (shareErr) {
+        if (shareErr.name === 'AbortError') return
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url)
+      return
+    }
+
+    if (!url) return console.warn('[General Share] No URL to share')
 
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
       url
     )}`
 
-    window.open(shareUrl, '_blank')
+    window.open(shareUrl, '_blank', 'noopener,noreferrer')
   } catch (error) {
-    console.error('[FB Share] Error:', error)
-  }
-}
-
-const shareToX = () => {
-  try {
-    const { quote, url } = generateUrlToShare()
-    const message = `${quote}\n${url}`
-
-    if (!message.trim()) return console.warn('No message to share')
-
-    const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      message
-    )}`
-    window.open(shareUrl, '_blank')
-  } catch (error) {
-    console.error('Error sharing to X:', error)
-  }
-}
-
-const shareToLine = () => {
-  try {
-    const objectToShare = generateUrlToShare()
-    const message = objectToShare?.quote ?? ''
-    const url = objectToShare?.url ?? ''
-
-    if (!message && !url) {
-      console.warn('No message or URL to share')
-      return
-    }
-
-    const combinedText = `${message}\n${url}`
-
-    const shareUrl = `https://line.me/R/msg/text?${encodeURIComponent(
-      combinedText
-    )}`
-    window.open(shareUrl, '_blank')
-  } catch (error) {
-    console.error('Error sharing to LINE:', error)
+    console.error('[General Share] Error:', error)
   }
 }
 
