@@ -355,12 +355,21 @@ const share = (type) => {
       downloadImage()
       break
     case 'line': {
-      const textParam = shareText ? `&text=${encodeURIComponent(shareText)}` : ''
-      const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}${textParam}`
-      const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-      if (isMobile) {
+      const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+      const isIOS = /iPhone|iPad|iPod/i.test(ua)
+      const isAndroid = /Android/i.test(ua)
+
+      if (isIOS) {
+        const combinedText = shareText ? `${shareText}\n${targetUrl}` : targetUrl
+        const lineUrl = `https://line.me/R/msg/text?${encodeURIComponent(combinedText)}`
+        window.location.href = lineUrl
+      } else if (isAndroid) {
+        const textParam = shareText ? `&text=${encodeURIComponent(shareText)}` : ''
+        const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}${textParam}`
         window.location.href = lineUrl
       } else {
+        const textParam = shareText ? `&text=${encodeURIComponent(shareText)}` : ''
+        const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(targetUrl)}${textParam}`
         window.open(lineUrl, '_blank', 'noopener,noreferrer')
       }
       break
