@@ -361,7 +361,7 @@ const share = (type) => {
 
       if (isIOS) {
         const combinedText = shareText ? `${shareText}\n${targetUrl}` : targetUrl
-        const lineUrl = `https://line.me/R/msg/text?${encodeURIComponent(combinedText)}`
+        const lineUrl = `line://msg/text/${encodeURIComponent(combinedText)}`
         window.location.href = lineUrl
       } else if (isAndroid) {
         const textParam = shareText ? `&text=${encodeURIComponent(shareText)}` : ''
