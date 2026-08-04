@@ -11,6 +11,7 @@
     </div>
     <div
       v-else
+      ref="contentRef"
       class="font-medium width-text text-exd-gray-scorpion text-exd-1218 vhtml-desc"
       v-html="body"
     />
@@ -18,6 +19,7 @@
 </template>
 
 <script setup>
+
 const props = defineProps({
   isFetching: {
     type: Boolean,
@@ -31,6 +33,33 @@ const props = defineProps({
     type: [String, Object],
     default: '',
   },
+})
+
+const contentRef = ref(null)
+
+// Function to add target="_blank" to all links
+const makeLinksOpenInNewTab = () => {
+  if (contentRef.value) {
+    const links = contentRef.value.querySelectorAll('a')
+    links.forEach(link => {
+      link.setAttribute('target', '_blank')
+      link.setAttribute('rel', 'noopener noreferrer')
+    })
+  }
+}
+
+// Watch for changes in body content
+watch(() => props.body, async () => {
+  await nextTick()
+  makeLinksOpenInNewTab()
+}, { immediate: true })
+
+// Watch for changes in isFetching
+watch(() => props.isFetching, async (newVal) => {
+  if (!newVal) {
+    await nextTick()
+    makeLinksOpenInNewTab()
+  }
 })
 </script>
 
